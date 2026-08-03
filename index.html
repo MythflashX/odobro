@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workspace Browser</title>
+    <script>
+      // Applied before first paint so a cold start never flashes light chrome
+      // on the way to the dark default. Mirrors `Preferences.theme`.
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('wb.theme')
+          const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+          const theme = stored === 'light' || stored === 'dark' ? stored : stored === 'system' ? system : 'dark'
+          document.documentElement.classList.toggle('dark', theme === 'dark')
+          document.documentElement.dataset.theme = theme
+        } catch {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

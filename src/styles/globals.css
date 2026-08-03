@@ -1,0 +1,295 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Workspace Browser — design system
+   --------------------------------------------------------------------------
+   Dark first. The light theme is a real theme, not an inversion.
+
+   Principles this file encodes:
+   • Density over comfort. Chrome heights are fixed and small (24–36px) so the
+     page gets the pixels. Nothing in the shell is taller than it needs to be.
+   • Two greys, one accent. Depth comes from a 1px border and a small surface
+     step, never from shadow stacks or gradients.
+   • Motion is feedback, not decoration: 120ms on hover/press, 160ms on panels,
+     and nothing animates layout.
+   • Every colour is a semantic token. Components never name a hex value.
+   ========================================================================== */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* --- surfaces ------------------------------------------------------- */
+  --wb-base: #ffffff; /* window background */
+  --wb-surface: #f6f7f9; /* rails, bars */
+  --wb-raised: #ffffff; /* cards, menus, active tab */
+  --wb-overlay: #ffffff; /* dialogs */
+  --wb-sunken: #eef0f3; /* inputs, wells */
+
+  /* --- borders -------------------------------------------------------- */
+  --wb-border-subtle: #eaecef;
+  --wb-border: #dde1e6;
+  --wb-border-strong: #c3c9d1;
+
+  /* --- text ----------------------------------------------------------- */
+  --wb-text: #14161b;
+  --wb-text-secondary: #566072;
+  --wb-text-muted: #8a93a2;
+  --wb-text-inverted: #ffffff;
+
+  /* --- accent --------------------------------------------------------- */
+  /* Overridden at runtime by the accent preference and per-workspace accent. */
+  --wb-accent: #2f6be0;
+  --wb-accent-hover: #245ac6;
+  --wb-accent-text: #ffffff;
+  --wb-accent-subtle: color-mix(in srgb, var(--wb-accent) 12%, transparent);
+  --wb-accent-ring: color-mix(in srgb, var(--wb-accent) 45%, transparent);
+
+  /* --- status --------------------------------------------------------- */
+  --wb-success: #17803d;
+  --wb-warning: #a35a07;
+  --wb-danger: #c62f2f;
+  --wb-danger-subtle: color-mix(in srgb, var(--wb-danger) 10%, transparent);
+
+  /* --- chrome geometry ------------------------------------------------ */
+  /* Read by the layout reporter and sent to the backend, which positions the
+     native content webviews. Changing a value here moves real webviews. */
+  --wb-rail-width: 52px;
+  --wb-rail-width-expanded: 208px;
+  --wb-tabstrip-height: 36px;
+  --wb-toolbar-height: 28px;
+  --wb-statusbar-height: 24px;
+  --wb-addressbar-height: 30px;
+
+  /* --- radii ---------------------------------------------------------- */
+  --wb-radius-sm: 3px;
+  --wb-radius-md: 5px;
+  --wb-radius-lg: 8px;
+  --wb-radius-xl: 12px;
+
+  /* --- motion --------------------------------------------------------- */
+  --wb-ease: cubic-bezier(0.2, 0, 0.13, 1);
+  --wb-duration-fast: 120ms;
+  --wb-duration-base: 160ms;
+
+  color-scheme: light;
+}
+
+.dark {
+  --wb-base: #0f1115;
+  --wb-surface: #14161b;
+  --wb-raised: #1a1d24;
+  --wb-overlay: #1f232c;
+  --wb-sunken: #101216;
+
+  --wb-border-subtle: #1e222a;
+  --wb-border: #2a2f3a;
+  --wb-border-strong: #3a4150;
+
+  --wb-text: #e4e7ec;
+  --wb-text-secondary: #9ba3b0;
+  --wb-text-muted: #6b7280;
+  --wb-text-inverted: #0f1115;
+
+  --wb-accent: #5b8def;
+  --wb-accent-hover: #6e9bf2;
+  --wb-accent-text: #0b1220;
+  --wb-accent-subtle: color-mix(in srgb, var(--wb-accent) 16%, transparent);
+  --wb-accent-ring: color-mix(in srgb, var(--wb-accent) 55%, transparent);
+
+  --wb-success: #4ade80;
+  --wb-warning: #fbbf24;
+  --wb-danger: #f87171;
+  --wb-danger-subtle: color-mix(in srgb, var(--wb-danger) 14%, transparent);
+
+  color-scheme: dark;
+}
+
+/* Bridges the semantic variables above into Tailwind utilities.
+   `inline` keeps them as `var()` references, so a theme switch is a class
+   toggle rather than a stylesheet swap. */
+@theme inline {
+  --color-base: var(--wb-base);
+  --color-surface: var(--wb-surface);
+  --color-raised: var(--wb-raised);
+  --color-overlay: var(--wb-overlay);
+  --color-sunken: var(--wb-sunken);
+
+  --color-line-subtle: var(--wb-border-subtle);
+  --color-line: var(--wb-border);
+  --color-line-strong: var(--wb-border-strong);
+
+  --color-fg: var(--wb-text);
+  --color-fg-secondary: var(--wb-text-secondary);
+  --color-fg-muted: var(--wb-text-muted);
+  --color-fg-inverted: var(--wb-text-inverted);
+
+  --color-accent: var(--wb-accent);
+  --color-accent-hover: var(--wb-accent-hover);
+  --color-accent-fg: var(--wb-accent-text);
+  --color-accent-subtle: var(--wb-accent-subtle);
+
+  --color-success: var(--wb-success);
+  --color-warning: var(--wb-warning);
+  --color-danger: var(--wb-danger);
+  --color-danger-subtle: var(--wb-danger-subtle);
+
+  --radius-sm: var(--wb-radius-sm);
+  --radius-md: var(--wb-radius-md);
+  --radius-lg: var(--wb-radius-lg);
+  --radius-xl: var(--wb-radius-xl);
+
+  /* Type scale. The shell lives at 12–13px; 11px is for the status bar only. */
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+  --text-small: 12px;
+  --text-small--line-height: 16px;
+  --text-base: 13px;
+  --text-base--line-height: 18px;
+  --text-md: 14px;
+  --text-md--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 22px;
+  --text-xl: 20px;
+  --text-xl--line-height: 26px;
+
+  --font-sans:
+    'Inter var', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Ubuntu', 'Cantarell',
+    'Noto Sans', sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'SF Mono', 'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular,
+    Menlo, monospace;
+
+  --ease-out-quint: var(--wb-ease);
+}
+
+@layer base {
+  * {
+    border-color: var(--wb-border);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden; /* the shell never scrolls; only page content does */
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--wb-base);
+    color: var(--wb-text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+    /* Chrome is not selectable — this is an app, not a document. Opt back in
+       explicitly where text is meant to be copied. */
+    user-select: none;
+    cursor: default;
+  }
+
+  /* Focus is always visible and always the accent. Developer tools get used
+     from the keyboard; an invisible focus ring is a bug. */
+  :focus-visible {
+    outline: 2px solid var(--wb-accent-ring);
+    outline-offset: 1px;
+    border-radius: var(--wb-radius-sm);
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    background: var(--wb-accent-subtle);
+  }
+
+  /* Thin, unobtrusive scrollbars that match the surface they sit on. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--wb-border);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--wb-border-strong);
+    background-clip: content-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Selectable text — applied to anything the user may want to copy. */
+  .wb-selectable {
+    user-select: text;
+    cursor: text;
+  }
+
+  /* The one-pixel separator used between every chrome region. */
+  .wb-divider-b {
+    border-bottom: 1px solid var(--wb-border-subtle);
+  }
+  .wb-divider-t {
+    border-top: 1px solid var(--wb-border-subtle);
+  }
+  .wb-divider-r {
+    border-right: 1px solid var(--wb-border-subtle);
+  }
+
+  /* Keyboard hint chip used in menus, the palette and the shortcut sheet. */
+  .wb-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border: 1px solid var(--wb-border);
+    border-bottom-width: 2px;
+    border-radius: var(--wb-radius-sm);
+    background: var(--wb-sunken);
+    color: var(--wb-text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Indeterminate load bar under the tab strip. Two seconds, linear, no
+     bounce — it reports state, it does not perform. */
+  .wb-progress::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    height: 1px;
+    width: 35%;
+    background: var(--wb-accent);
+    animation: wb-indeterminate 1.4s var(--wb-ease) infinite;
+  }
+
+  @keyframes wb-indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(340%);
+    }
+  }
+}

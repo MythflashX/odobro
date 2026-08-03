@@ -1,0 +1,64 @@
+[package]
+name = "workspace-browser"
+version = "0.1.0"
+description = "A lightweight, workspace-oriented browser built on native webviews"
+authors = ["Workspace Browser contributors"]
+edition = "2021"
+rust-version = "1.82"
+default-run = "workspace-browser"
+
+[lib]
+# The desktop binary is a thin wrapper around this library so that the whole
+# backend can be exercised from integration tests.
+name = "workspace_browser_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# `unstable` unlocks multi-webview windows (Window::add_child), which is how a
+# workspace hosts several content webviews underneath one chrome webview.
+tauri = { version = "2", features = ["unstable", "devtools"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+rusqlite = { version = "0.40", features = ["bundled"] }
+sysinfo = { version = "0.39", default-features = false, features = ["system"] }
+tokio = { version = "1", features = ["sync", "rt", "time", "macros"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+# Per-workspace toggles like "JavaScript enabled" and "hardware acceleration"
+# are not part of Tauri's portable webview API, so they are applied through
+# `Webview::with_webview` against the native handle. Versions are pinned to
+# exactly what wry links so cargo unifies on a single copy of the bindings —
+# a mismatch here produces a type error, not a silent second webview stack.
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "=2.0.2", features = ["v2_38"] }
+# GTK is also needed directly: on this platform the webviews have to be
+# re-parented and positioned by hand. See `webview::gtk_layout`.
+gtk = "0.18"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+webview2-com = "0.38"
+windows = { version = "0.61", features = ["Win32_Foundation"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+default = []
+
+[profile.release]
+# Startup time and binary size are product requirements, not nice-to-haves.
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

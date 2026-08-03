@@ -1,0 +1,2214 @@
+<title>Workspace Browser — Design Plates</title>
+
+<style>
+  /* ═══════════════════════════════════════════════════════════════════
+     PAGE TOKENS
+     The page is a technical plate — a drafting sheet the product sits on.
+     Its neutral is cool and slightly desaturated so the specimens, which
+     carry the product's own bluish slate, read as objects placed on it.
+     ═══════════════════════════════════════════════════════════════════ */
+  :root {
+    --ground: #f1f2f3;
+    --panel: #fafbfb;
+    --hairline: #e0e2e3;
+    --rule: #bcc1c5;
+    --ink: #14171a;
+    --ink-soft: #4a5057;
+    --muted: #6b7278;
+    --accent: #2f62c9;
+    --accent-soft: rgba(47, 98, 201, 0.1);
+
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Fira Code', Menlo, monospace;
+
+    --plate-max: 1080px;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0a0b0d;
+      --panel: #101216;
+      --hairline: #1d2024;
+      --rule: #363b41;
+      --ink: #e8eaec;
+      --ink-soft: #aeb4ba;
+      --muted: #848a91;
+      --accent: #6d9bf4;
+      --accent-soft: rgba(109, 155, 244, 0.14);
+      color-scheme: dark;
+    }
+  }
+
+  /* The viewer's toggle must win over the media query in both directions. */
+  :root[data-theme='dark'] {
+    --ground: #0a0b0d;
+    --panel: #101216;
+    --hairline: #1d2024;
+    --rule: #363b41;
+    --ink: #e8eaec;
+    --ink-soft: #aeb4ba;
+    --muted: #848a91;
+    --accent: #6d9bf4;
+    --accent-soft: rgba(109, 155, 244, 0.14);
+    color-scheme: dark;
+  }
+  :root[data-theme='light'] {
+    --ground: #f1f2f3;
+    --panel: #fafbfb;
+    --hairline: #e0e2e3;
+    --rule: #bcc1c5;
+    --ink: #14171a;
+    --ink-soft: #4a5057;
+    --muted: #6b7278;
+    --accent: #2f62c9;
+    --accent-soft: rgba(47, 98, 201, 0.1);
+    color-scheme: light;
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     PAGE
+     ═══════════════════════════════════════════════════════════════════ */
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    max-width: var(--plate-max);
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+
+  a { color: var(--accent); }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ── masthead ───────────────────────────────────────────────────── */
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 72px 0 40px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .masthead__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .masthead h1 {
+    margin: 0;
+    font-size: clamp(38px, 6.5vw, 62px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .masthead h1 em {
+    font-style: normal;
+    color: var(--muted);
+  }
+
+  .lede {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  /* The two product rules, set as a definition pair rather than a card grid. */
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 4px 40px;
+    margin-top: 8px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
+  }
+  .rule-item { display: flex; flex-direction: column; gap: 4px; }
+  .rule-item__key {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .rule-item__val {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  /* ── plates ─────────────────────────────────────────────────────── */
+  .plate {
+    margin-top: 56px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+
+  /* Title block, borrowed from a drafting sheet: every field is real data. */
+  .titleblock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .titleblock__no { color: var(--accent); }
+  .titleblock__name {
+    color: var(--ink);
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+  .titleblock__spec { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  .plate__body { padding: 28px 16px; }
+  .plate__body--flush { padding: 0; }
+
+  .note {
+    max-width: 68ch;
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  .note--after { margin: 22px 0 0; }
+  .note code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .scroller { overflow-x: auto; padding: 4px; }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     SPECIMENS
+     A specimen renders in the *product's* theme, not the page's — a dark
+     mockup stays dark on a light sheet. So specimen colors live in their
+     own scope and never inherit the page tokens.
+     ═══════════════════════════════════════════════════════════════════ */
+  .spec {
+    --s-base: #0f1115;
+    --s-surface: #14161b;
+    --s-raised: #1a1d24;
+    --s-overlay: #1f232c;
+    --s-sunken: #101216;
+    --s-line-subtle: #1e222a;
+    --s-line: #2a2f3a;
+    --s-line-strong: #3a4150;
+    --s-fg: #e4e7ec;
+    --s-fg-2: #9ba3b0;
+    --s-fg-3: #6b7280;
+    --s-accent: #5b8def;
+    --s-accent-fg: #0b1220;
+    --s-accent-subtle: rgba(91, 141, 239, 0.16);
+    --s-success: #4ade80;
+    --s-warning: #fbbf24;
+    --s-danger: #f87171;
+
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--s-fg);
+    background: var(--s-base);
+    user-select: none;
+  }
+
+  .spec--light {
+    --s-base: #ffffff;
+    --s-surface: #f6f7f9;
+    --s-raised: #ffffff;
+    --s-overlay: #ffffff;
+    --s-sunken: #eef0f3;
+    --s-line-subtle: #eaecef;
+    --s-line: #dde1e6;
+    --s-line-strong: #c3c9d1;
+    --s-fg: #14161b;
+    --s-fg-2: #566072;
+    --s-fg-3: #8a93a2;
+    --s-accent: #2f6be0;
+    --s-accent-fg: #ffffff;
+    --s-accent-subtle: rgba(47, 107, 224, 0.12);
+    --s-success: #17803d;
+    --s-warning: #a35a07;
+    --s-danger: #c62f2f;
+  }
+
+  /* ── window frame ───────────────────────────────────────────────── */
+  .win {
+    min-width: 760px;
+    border: 1px solid var(--s-line);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .win__titlebar {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    background: var(--s-surface);
+    border-bottom: 1px solid var(--s-line-subtle);
+    font-size: 11px;
+    color: var(--s-fg-3);
+  }
+  .win__dots { display: flex; gap: 6px; }
+  .win__dot { width: 9px; height: 9px; border-radius: 999px; background: var(--s-line-strong); }
+  .win__title { margin: 0 auto; font-size: 11px; }
+  .win__main { display: flex; height: 372px; }
+  .win__col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  /* ── rail ───────────────────────────────────────────────────────── */
+  .rail {
+    width: 52px;
+    flex: none;
+    background: var(--s-surface);
+    border-right: 1px solid var(--s-line-subtle);
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 2px;
+    transition: width 160ms cubic-bezier(0.2, 0, 0.13, 1);
+  }
+  .rail--wide { width: 208px; }
+
+  .ws {
+    position: relative;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 5px;
+    border: 0;
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    color: var(--s-fg-2);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 120ms cubic-bezier(0.2, 0, 0.13, 1), color 120ms;
+  }
+  .rail--wide .ws { justify-content: flex-start; padding: 0 10px; }
+  .ws:hover { background: var(--s-raised); color: var(--s-fg); }
+  .ws[aria-current='true'] { background: var(--s-accent-subtle); color: var(--s-fg); }
+  .ws__marker {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 16px;
+    border-radius: 0 999px 999px 0;
+    background: var(--ws-accent, var(--s-accent));
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  .ws[aria-current='true'] .ws__marker { opacity: 1; }
+  .ws__glyph {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--s-line);
+    color: var(--s-fg-2);
+  }
+  .ws[aria-current='true'] .ws__glyph {
+    background: var(--ws-accent, var(--s-accent));
+    color: var(--s-accent-fg);
+  }
+  .ws__name {
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rail__new {
+    height: 36px;
+    margin-top: 2px;
+    border: 1px dashed var(--s-line);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--s-fg-3);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .rail__foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--s-line-subtle);
+    display: grid;
+    place-items: center;
+    height: 40px;
+    color: var(--s-fg-3);
+  }
+
+  /* ── tab strip ──────────────────────────────────────────────────── */
+  .tabs {
+    height: 36px;
+    flex: none;
+    display: flex;
+    background: var(--s-surface);
+    border-bottom: 1px solid var(--s-line-subtle);
+  }
+  .tab {
+    position: relative;
+    width: 176px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    border: 0;
+    border-right: 1px solid var(--s-line-subtle);
+    background: var(--s-surface);
+    color: var(--s-fg-2);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 120ms, color 120ms;
+  }
+  .tab:hover { background: color-mix(in srgb, var(--s-raised) 60%, transparent); color: var(--s-fg); }
+  .tab--active { background: var(--s-raised); color: var(--s-fg); }
+  .tab--pinned { width: 36px; justify-content: center; padding: 0; }
+  .tab__accent {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--s-accent);
+    opacity: 0;
+  }
+  .tab--active .tab__accent { opacity: 1; }
+  .tab__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab__x {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 3px;
+    color: var(--s-fg-3);
+    font-size: 12px;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  .tab--active .tab__x { opacity: 0.7; }
+  .tab:hover .tab__x { opacity: 1; }
+  .tab__new {
+    width: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--s-fg-3);
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  /* One 12px slot, three states — more information than a favicon. */
+  .dot { flex: none; width: 12px; height: 12px; display: grid; place-items: center; }
+  .dot--spin {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--s-line-strong);
+    border-top-color: var(--s-accent);
+    border-radius: 999px;
+    animation: spin 700ms linear infinite;
+  }
+  .dot--err { width: 6px; height: 6px; border-radius: 999px; background: var(--s-danger); }
+  .dot--pin { color: var(--s-accent); font-size: 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── toolbar + address bar ──────────────────────────────────────── */
+  .toolbar {
+    height: 28px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+    background: var(--s-surface);
+    border-bottom: 1px solid var(--s-line-subtle);
+  }
+  .tb {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--s-fg-2);
+    cursor: pointer;
+    transition: background-color 120ms, color 120ms;
+  }
+  .tb:hover { background: var(--s-raised); color: var(--s-fg); }
+  .tb[disabled] { opacity: 0.3; cursor: default; }
+  .tb svg { width: 14px; height: 14px; }
+  .tb-sep { width: 1px; height: 14px; flex: none; margin: 0 4px; background: var(--s-line); }
+
+  .addr {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .addr:hover { background: var(--s-raised); }
+  .addr--open { border-color: var(--s-accent); background: var(--s-sunken); cursor: text; }
+  .addr__url {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .addr__url b { font-weight: 500; color: var(--s-fg); }
+  .addr__url span { color: var(--s-fg-3); }
+  .addr__hint { flex: none; font-size: 10px; color: var(--s-fg-3); opacity: 0; transition: opacity 120ms; }
+  .addr:hover .addr__hint { opacity: 1; }
+  .addr__caret {
+    display: inline-block;
+    width: 1px;
+    height: 12px;
+    background: var(--s-accent);
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .addr svg { width: 12px; height: 12px; flex: none; color: var(--s-fg-3); }
+
+  /* ── content region ─────────────────────────────────────────────── */
+  .content {
+    flex: 1;
+    min-height: 0;
+    background: var(--s-base);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Hatching marks the hole punched through the chrome where native
+     content webviews are positioned — React draws nothing here. */
+  .content--void {
+    display: grid;
+    place-items: center;
+    background-color: var(--s-base);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 9px,
+      color-mix(in srgb, var(--s-line) 55%, transparent) 9px 10px
+    );
+  }
+  .content__stamp {
+    padding: 10px 16px;
+    border: 1px solid var(--s-line);
+    border-radius: 6px;
+    background: var(--s-base);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--s-fg-3);
+    text-align: center;
+  }
+  .content__stamp b { display: block; color: var(--s-fg-2); font-weight: 600; }
+
+  /* A stand-in page, so specimens showing a loaded tab look loaded. */
+  .page { padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .page__h { height: 15px; width: 44%; border-radius: 3px; background: var(--s-line-strong); }
+  .page__row { display: flex; gap: 10px; }
+  .page__l { height: 8px; border-radius: 3px; background: var(--s-line); }
+  .page__card {
+    flex: 1;
+    height: 62px;
+    border: 1px solid var(--s-line);
+    border-radius: 6px;
+    background: var(--s-surface);
+  }
+
+  /* ── status bar ─────────────────────────────────────────────────── */
+  .status {
+    height: 24px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+    background: var(--s-surface);
+    border-top: 1px solid var(--s-line-subtle);
+    font-size: 11px;
+    color: var(--s-fg-3);
+  }
+  .status__seg { display: flex; align-items: center; gap: 6px; flex: none; }
+  .status__seg b { font-weight: 400; color: var(--s-fg-2); }
+  .status__mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .status__sep { width: 1px; height: 12px; background: var(--s-line); flex: none; }
+  .status__spacer { flex: 1; }
+  .status svg { width: 11px; height: 11px; opacity: 0.6; }
+
+  /* ── dimension annotations ──────────────────────────────────────── */
+  .measured { display: flex; align-items: stretch; gap: 0; }
+  .dims {
+    width: 108px;
+    flex: none;
+    position: relative;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .dim {
+    position: absolute;
+    right: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding-right: 8px;
+  }
+  /* An arrowed rule spanning the band it measures. */
+  .dim__bar {
+    position: absolute;
+    right: 0;
+    width: 8px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+  }
+  .dim__label { white-space: nowrap; }
+  .dim__label b { color: var(--ink); font-weight: 600; }
+
+  /* ── grids used by the token / component plates ─────────────────── */
+  .grid {
+    display: grid;
+    gap: 1px;
+    background: var(--hairline);
+    border: 1px solid var(--hairline);
+  }
+  .grid > * { background: var(--panel); padding: 12px 14px; }
+  .grid--tokens { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+  .swatch { display: flex; flex-direction: column; gap: 8px; }
+  .swatch__chips { display: flex; gap: 0; height: 34px; border-radius: 4px; overflow: hidden; border: 1px solid var(--hairline); }
+  .swatch__chip { flex: 1; }
+  .swatch__name {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .swatch__vals {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .swatch__use { font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.data th,
+  table.data td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: baseline;
+  }
+  table.data th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  table.data td:first-child {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  table.data td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.data tr:last-child td { border-bottom: 0; }
+
+  /* type specimen rows */
+  .type-row {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row__key {
+    width: 148px;
+    flex: none;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .type-row__sample { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* spacing ruler */
+  .ruler { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .ruler__step { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .ruler__bar { background: var(--accent); border-radius: 2px; width: 100%; min-width: 4px; }
+  .ruler__val { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+  /* component bench */
+  .bench {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    background: var(--s-base);
+    border-radius: 6px;
+  }
+  .bench + .bench { margin-top: 1px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+  }
+  .btn--primary { background: var(--s-accent); color: var(--s-accent-fg); }
+  .btn--secondary { background: var(--s-raised); color: var(--s-fg); border-color: var(--s-line); }
+  .btn--ghost { background: transparent; color: var(--s-fg-2); }
+  .btn--ghost:hover { background: var(--s-raised); color: var(--s-fg); }
+  .btn--danger { background: rgba(248, 113, 113, 0.14); color: var(--s-danger); }
+  .btn[disabled] { opacity: 0.4; cursor: default; }
+
+  .inp {
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--s-line);
+    border-radius: 5px;
+    background: var(--s-sunken);
+    color: var(--s-fg);
+    font: inherit;
+    font-size: 12px;
+    min-width: 180px;
+  }
+  .inp--focus { border-color: var(--s-accent); box-shadow: 0 0 0 1px var(--s-accent-subtle); }
+
+  .sw { width: 28px; height: 16px; border-radius: 999px; background: var(--s-line-strong); position: relative; flex: none; }
+  .sw--on { background: var(--s-accent); }
+  .sw::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #fff;
+    transition: transform 120ms cubic-bezier(0.2, 0, 0.13, 1);
+  }
+  .sw--on::after { transform: translateX(12px); }
+
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border: 1px solid var(--s-line);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    background: var(--s-sunken);
+    color: var(--s-fg-3);
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .bench__label {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--s-fg-3);
+  }
+
+  /* palette / dialog specimens */
+  .modal {
+    border: 1px solid var(--s-line);
+    border-radius: 8px;
+    background: var(--s-overlay);
+    overflow: hidden;
+    max-width: 480px;
+    width: 100%;
+  }
+  .modal__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--s-line-subtle);
+    color: var(--s-fg-3);
+  }
+  .modal__search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--s-fg);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  .modal__list { padding: 4px; }
+  .pal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--s-fg-2);
+  }
+  .pal--sel { background: var(--s-accent-subtle); color: var(--s-fg); }
+  .pal__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pal__cat { font-size: 11px; color: var(--s-fg-3); flex: none; }
+  .pal svg { width: 14px; height: 14px; flex: none; color: var(--s-fg-3); }
+
+  /* settings specimen */
+  .settings { display: flex; flex-direction: column; }
+  .settings__tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 16px 0;
+    border-bottom: 1px solid var(--s-line-subtle);
+  }
+  .settings__tab {
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--s-fg-3);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: -1px;
+  }
+  .settings__tab--on { color: var(--s-fg); border-bottom-color: var(--s-accent); }
+  .settings__body { padding: 12px 16px 18px; }
+  .sec {
+    margin: 18px 0 4px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--s-fg-3);
+  }
+  .sec:first-child { margin-top: 4px; }
+  .fld {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 9px 0;
+  }
+  .fld--off { opacity: 0.55; }
+  .fld__t { min-width: 0; }
+  .fld__t p { margin: 0; }
+  .fld__name { font-size: 12px; font-weight: 500; color: var(--s-fg); }
+  .fld__hint { margin-top: 2px !important; font-size: 11px; line-height: 15px; color: var(--s-fg-3); }
+  .fld__hint--warn { color: var(--s-warning); }
+
+  /* empty states */
+  .empty { display: grid; place-items: center; height: 100%; padding: 24px; }
+  .empty__inner { max-width: 400px; }
+  .empty__mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--s-accent);
+    display: grid;
+    place-items: center;
+    color: var(--s-accent-fg);
+  }
+  .empty h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .empty p { margin: 2px 0 0; font-size: 12px; color: var(--s-fg-3); }
+  .empty ul { list-style: none; margin: 18px 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .empty li { display: flex; gap: 10px; }
+  .empty li svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--s-accent); }
+  .empty li b { display: block; font-size: 12px; font-weight: 500; color: var(--s-fg); }
+  .empty li span { font-size: 12px; line-height: 17px; color: var(--s-fg-2); }
+
+  /* icon plate */
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 1px;
+    background: var(--hairline);
+    border: 1px solid var(--hairline);
+  }
+  .icon-cell {
+    background: var(--panel);
+    padding: 14px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-cell svg { width: 18px; height: 18px; color: var(--ink-soft); }
+  .icon-cell span {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .appmark { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .appmark__box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .appmark__box span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+  /* toolbar for interactive specimens */
+  .spec-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--hairline);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  .seg button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+
+  .colophon {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .dims { display: none; }
+    .masthead { padding-top: 48px; }
+  }
+</style>
+
+<div class="sheet">
+  <!-- ══════════════════════════════════════════════════ masthead ══ -->
+  <header class="masthead">
+    <div class="masthead__meta">
+      <span>Workspace Browser</span>
+      <span>Design plates</span>
+      <span>Rev 0.1.0</span>
+      <span>Tauri 2 · WebKitGTK / WebView2 / WKWebView</span>
+    </div>
+
+    <h1>A browser stripped down to<br /><em>what developers actually need.</em></h1>
+
+    <p class="lede">
+      Not a general-purpose browser. A workspace manager built around the OS native webview,
+      where every workspace owns a completely separate browser profile. No bookmarks, no history
+      manager, no extensions, no sync, no account.
+    </p>
+
+    <div class="rules">
+      <div class="rule-item">
+        <span class="rule-item__key">Rule 01 — Isolation</span>
+        <p class="rule-item__val">
+          Cookies, cache, local storage, IndexedDB and service workers never cross a workspace
+          boundary. Two workspaces on the same site are two independent logins.
+        </p>
+      </div>
+      <div class="rule-item">
+        <span class="rule-item__key">Rule 02 — No autosave</span>
+        <p class="rule-item__val">
+          Closing the app throws your tabs away, on purpose. When you want a set of tabs back, you
+          save a named session and load it.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════ plate 01 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 01</span>
+      <span class="titleblock__name">Window layout</span>
+      <span>Dark — default</span>
+      <span class="titleblock__spec">1280 × 820 min 760 × 480</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        One OS window holds a chrome webview rendering this entire UI, plus one native content
+        webview per tab layered over the hatched region. Those are sibling native views, not
+        iframes — which is what makes per-tab profile isolation possible, and why the chrome
+        measures itself and reports insets to the backend rather than positioning them with CSS.
+      </p>
+
+      <div class="scroller">
+        <div class="measured">
+          <div class="dims" aria-hidden="true">
+            <div class="dim" style="top: 28px; height: 36px">
+              <span class="dim__label"><b>36</b> tab strip</span>
+              <span class="dim__bar" style="top: 0; height: 36px"></span>
+            </div>
+            <div class="dim" style="top: 64px; height: 28px">
+              <span class="dim__label"><b>28</b> toolbar</span>
+              <span class="dim__bar" style="top: 0; height: 28px"></span>
+            </div>
+            <div class="dim" style="top: 92px; height: 284px">
+              <span class="dim__label"><b>content</b> region</span>
+              <span class="dim__bar" style="top: 0; height: 284px"></span>
+            </div>
+            <div class="dim" style="top: 376px; height: 24px">
+              <span class="dim__label"><b>24</b> status</span>
+              <span class="dim__bar" style="top: 0; height: 24px"></span>
+            </div>
+          </div>
+
+          <div class="spec win" style="flex: 1">
+            <div class="win__titlebar">
+              <span class="win__dots"
+                ><i class="win__dot"></i><i class="win__dot"></i><i class="win__dot"></i
+              ></span>
+              <span class="win__title">Payments — Workspace Browser</span>
+            </div>
+
+            <div class="win__main">
+              <nav class="rail">
+                <button class="ws" aria-current="true" style="--ws-accent: #5b8def">
+                  <i class="ws__marker"></i><span class="ws__glyph">PA</span>
+                </button>
+                <button class="ws"><i class="ws__marker"></i><span class="ws__glyph">AD</span></button>
+                <button class="ws"><i class="ws__marker"></i><span class="ws__glyph">GR</span></button>
+                <button class="ws"><i class="ws__marker"></i><span class="ws__glyph">ST</span></button>
+                <button class="rail__new" aria-label="New workspace">+</button>
+                <div class="rail__foot">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10.6 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                  </svg>
+                </div>
+              </nav>
+
+              <div class="win__col">
+                <div class="tabs">
+                  <button class="tab tab--pinned">
+                    <span class="dot dot--pin">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><path d="M12 17v5M9 10.76V4h6v6.76a2 2 0 0 0 .59 1.42L18 14.5H6l2.41-2.32A2 2 0 0 0 9 10.76z"/></svg>
+                    </span>
+                  </button>
+                  <button class="tab tab--active">
+                    <i class="tab__accent"></i>
+                    <span class="dot"></span>
+                    <span class="tab__label">Ledger — Payments</span>
+                    <span class="tab__x">×</span>
+                  </button>
+                  <button class="tab">
+                    <span class="dot"><i class="dot--spin"></i></span>
+                    <span class="tab__label">api.payments.internal</span>
+                    <span class="tab__x">×</span>
+                  </button>
+                  <button class="tab">
+                    <span class="dot"><i class="dot--err"></i></span>
+                    <span class="tab__label">grafana.internal</span>
+                    <span class="tab__x">×</span>
+                  </button>
+                  <button class="tab__new" aria-label="New tab">+</button>
+                </div>
+
+                <div class="toolbar">
+                  <button class="tb" disabled aria-label="Back">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                  </button>
+                  <button class="tb" aria-label="Forward">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  </button>
+                  <button class="tb" aria-label="Reload">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                  </button>
+                  <button class="tb" aria-label="Hard reload">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                  </button>
+                  <button class="tb" aria-label="Home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
+                  </button>
+                  <i class="tb-sep"></i>
+
+                  <button class="addr" id="addr-demo" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span class="addr__url"><b>ledger.payments.internal</b><span>/accounts/4821/entries</span></span>
+                    <span class="addr__hint">Ctrl+L</span>
+                  </button>
+
+                  <i class="tb-sep"></i>
+                  <button class="tb" aria-label="Sessions">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                  </button>
+                  <button class="tb" aria-label="Toggle DevTools">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+                  </button>
+                  <button class="tb" aria-label="Workspace settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10.6 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                </div>
+
+                <div class="content content--void">
+                  <p class="content__stamp">
+                    <b>content-&lt;tab-id&gt;</b>
+                    native webview · positioned by the backend
+                  </p>
+                </div>
+
+                <div class="status">
+                  <span class="status__seg">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>
+                    <b>Payments</b><span class="status__mono">7f2ac9d1</span>
+                  </span>
+                  <i class="status__sep"></i>
+                  <span class="status__seg">Cache on</span>
+                  <i class="status__sep"></i>
+                  <span class="status__seg">Online</span>
+                  <span class="status__spacer"></span>
+                  <span class="status__seg status__mono">1.4%</span>
+                  <i class="status__sep"></i>
+                  <span class="status__seg status__mono">184 MB</span>
+                  <i class="status__sep"></i>
+                  <span class="status__seg status__mono">4 views</span>
+                  <i class="status__sep"></i>
+                  <span class="status__seg">WebKitGTK</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="note note--after">
+        The address bar above is live — click it to see the collapsed readout expand, the behaviour
+        <code>Ctrl+L</code> triggers.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 02 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 02</span>
+      <span class="titleblock__name">Light theme</span>
+      <span>Same geometry, different values</span>
+      <span class="titleblock__spec">not an inversion</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        Dark is the default, but light is a real theme with its own values rather than a flipped
+        palette. Contrast and the accent are tuned separately on each ground — the light accent is
+        a darker blue so it still holds against white.
+      </p>
+
+      <div class="scroller">
+        <div class="spec spec--light win">
+          <div class="win__titlebar">
+            <span class="win__dots"><i class="win__dot"></i><i class="win__dot"></i><i class="win__dot"></i></span>
+            <span class="win__title">Admin — Workspace Browser</span>
+          </div>
+          <div class="win__main" style="height: 300px">
+            <nav class="rail rail--wide">
+              <button class="ws"><i class="ws__marker"></i><span class="ws__glyph">PA</span><span class="ws__name">Payments</span></button>
+              <button class="ws" aria-current="true" style="--ws-accent: #16a34a">
+                <i class="ws__marker"></i><span class="ws__glyph">AD</span><span class="ws__name">Admin</span>
+              </button>
+              <button class="ws"><i class="ws__marker"></i><span class="ws__glyph">GR</span><span class="ws__name">Grafana</span></button>
+              <button class="ws"><i class="ws__marker"></i><span class="ws__glyph">ST</span><span class="ws__name">Staging</span></button>
+            </nav>
+            <div class="win__col">
+              <div class="tabs">
+                <button class="tab tab--active"><i class="tab__accent"></i><span class="dot"></span><span class="tab__label">Users</span><span class="tab__x">×</span></button>
+                <button class="tab"><span class="dot"></span><span class="tab__label">Audit log</span><span class="tab__x">×</span></button>
+                <button class="tab__new" aria-label="New tab">+</button>
+              </div>
+              <div class="toolbar">
+                <button class="tb" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <button class="tb" disabled aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+                <button class="tb" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+                <i class="tb-sep"></i>
+                <span class="addr">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span class="addr__url"><b>admin.internal</b><span>/users?role=owner</span></span>
+                </span>
+                <i class="tb-sep"></i>
+                <button class="tb" aria-label="Toggle DevTools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></button>
+              </div>
+              <div class="content">
+                <div class="page">
+                  <div class="page__h"></div>
+                  <div class="page__row"><span class="page__l" style="width: 62%"></span></div>
+                  <div class="page__row"><span class="page__l" style="width: 40%"></span></div>
+                  <div class="page__row"><i class="page__card"></i><i class="page__card"></i><i class="page__card"></i></div>
+                </div>
+              </div>
+              <div class="status">
+                <span class="status__seg"><b>Admin</b><span class="status__mono">c19e04b7</span></span>
+                <i class="status__sep"></i>
+                <span class="status__seg">Cache on</span>
+                <span class="status__spacer"></span>
+                <span class="status__seg status__mono">0.4%</span>
+                <i class="status__sep"></i>
+                <span class="status__seg status__mono">152 MB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 03 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 03</span>
+      <span class="titleblock__name">Workspace switching</span>
+      <span>Interactive</span>
+      <span class="titleblock__spec">52 → 208 px · Ctrl+1…9</span>
+    </div>
+
+    <div class="spec-controls">
+      <span>Rail</span>
+      <span class="seg">
+        <button type="button" id="rail-narrow" aria-pressed="true">52 collapsed</button>
+        <button type="button" id="rail-wide" aria-pressed="false">208 expanded</button>
+      </span>
+      <span style="margin-left: auto">Click a workspace to switch</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        Switching is instant and never reloads: the outgoing workspace's pages keep running and
+        stop painting, so returning to one lands exactly where you left it. Each workspace carries
+        its own accent, which is what makes the current profile legible without adding chrome.
+        The status bar always names the live profile.
+      </p>
+
+      <div class="scroller">
+        <div class="spec win" id="switch-demo" style="min-width: 620px">
+          <div class="win__main" style="height: 240px">
+            <nav class="rail" id="demo-rail">
+              <button class="ws" data-ws="0" aria-current="true" style="--ws-accent: #5b8def">
+                <i class="ws__marker"></i><span class="ws__glyph">PA</span><span class="ws__name">Payments</span>
+              </button>
+              <button class="ws" data-ws="1" style="--ws-accent: #16a34a">
+                <i class="ws__marker"></i><span class="ws__glyph">AD</span><span class="ws__name">Admin</span>
+              </button>
+              <button class="ws" data-ws="2" style="--ws-accent: #f59e0b">
+                <i class="ws__marker"></i><span class="ws__glyph">GR</span><span class="ws__name">Grafana</span>
+              </button>
+              <button class="ws" data-ws="3" style="--ws-accent: #ec4899">
+                <i class="ws__marker"></i><span class="ws__glyph">ST</span><span class="ws__name">Staging</span>
+              </button>
+            </nav>
+            <div class="win__col">
+              <div class="tabs" id="demo-tabs"></div>
+              <div class="toolbar">
+                <button class="tb" disabled aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <button class="tb" disabled aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+                <i class="tb-sep"></i>
+                <span class="addr">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span class="addr__url" id="demo-url"></span>
+                </span>
+              </div>
+              <div class="content content--void">
+                <p class="content__stamp"><b id="demo-stamp">Payments</b> isolated profile</p>
+              </div>
+              <div class="status">
+                <span class="status__seg"><b id="demo-name">Payments</b><span class="status__mono" id="demo-profile">7f2ac9d1</span></span>
+                <i class="status__sep"></i>
+                <span class="status__seg" id="demo-cache">Cache on</span>
+                <span class="status__spacer"></span>
+                <span class="status__seg status__mono">WebKitGTK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 04 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 04</span>
+      <span class="titleblock__name">Tab anatomy</span>
+      <span>States &amp; interactions</span>
+      <span class="titleblock__spec">176 px · 36 px pinned</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        Tabs carry no favicon. One 12px slot holds three mutually exclusive states — loading,
+        error, pinned — which is more information than a favicon in less space. The active tab is
+        marked with a top-edge line rather than a raised silhouette; there is no skeuomorphic
+        browser-tab shape anywhere in the app.
+      </p>
+
+      <div class="scroller">
+        <div class="spec" style="min-width: 640px; border: 1px solid var(--s-line)">
+          <div class="tabs">
+            <button class="tab tab--pinned">
+              <span class="dot dot--pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><path d="M12 17v5M9 10.76V4h6v6.76a2 2 0 0 0 .59 1.42L18 14.5H6l2.41-2.32A2 2 0 0 0 9 10.76z"/></svg></span>
+            </button>
+            <button class="tab tab--active"><i class="tab__accent"></i><span class="dot"></span><span class="tab__label">Active tab</span><span class="tab__x">×</span></button>
+            <button class="tab"><span class="dot"></span><span class="tab__label">Inactive tab</span><span class="tab__x">×</span></button>
+            <button class="tab"><span class="dot"><i class="dot--spin"></i></span><span class="tab__label">Loading…</span><span class="tab__x">×</span></button>
+            <button class="tab"><span class="dot"><i class="dot--err"></i></span><span class="tab__label">Failed to load</span><span class="tab__x">×</span></button>
+            <button class="tab__new" aria-label="New tab">+</button>
+          </div>
+        </div>
+      </div>
+
+      <table class="data" style="margin-top: 22px">
+        <thead>
+          <tr><th>Interaction</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Click</td><td>Activate. The outgoing webview hides; nothing reloads.</td></tr>
+          <tr><td>Middle-click</td><td>Close. The one browser convention worth keeping.</td></tr>
+          <tr><td>Right-click</td><td>Pin / unpin, duplicate, close.</td></tr>
+          <tr><td>Drag</td><td>Reorder. Pinned tabs stay hoisted — a drag cannot interleave them.</td></tr>
+          <tr><td>Ctrl+W</td><td>Close. Focus moves right, falling back to the left.</td></tr>
+          <tr><td>Ctrl+Shift+T</td><td>Reopen, from a 25-deep per-workspace stack.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 05 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 05</span>
+      <span class="titleblock__name">Address bar</span>
+      <span>Collapsed → expanded</span>
+      <span class="titleblock__spec">hidden by default</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        The single biggest departure from browser chrome. By default the URL is a compact readout —
+        origin at full contrast, path dimmed, padlock kept because it is a real security signal.
+        <code>Ctrl+L</code> expands it into an input with the URL preselected, so type-and-enter
+        works without a manual select-all. A preference pins it open for people who disagree.
+      </p>
+
+      <div class="scroller">
+        <div class="spec" style="min-width: 560px; display: flex; flex-direction: column; gap: 1px">
+          <div class="toolbar" style="border: 1px solid var(--s-line); border-bottom: 0">
+            <span style="font-family: var(--mono); font-size: 10px; color: var(--s-fg-3); width: 92px">DEFAULT</span>
+            <span class="addr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span class="addr__url"><b>ledger.payments.internal</b><span>/accounts/4821/entries</span></span>
+              <span class="addr__hint">Ctrl+L</span>
+            </span>
+          </div>
+          <div class="toolbar" style="border: 1px solid var(--s-line); border-bottom: 0">
+            <span style="font-family: var(--mono); font-size: 10px; color: var(--s-fg-3); width: 92px">EXPANDED</span>
+            <span class="addr addr--open">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="addr__url" style="color: var(--s-fg)">https://ledger.payments.internal/accounts/4821<i class="addr__caret"></i></span>
+            </span>
+          </div>
+          <div class="toolbar" style="border: 1px solid var(--s-line)">
+            <span style="font-family: var(--mono); font-size: 10px; color: var(--s-fg-3); width: 92px">INSECURE</span>
+            <span class="addr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--s-warning)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/></svg>
+              <span class="addr__url"><b style="color: var(--s-warning)">localhost:3000</b><span>/debug</span></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 06 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 06</span>
+      <span class="titleblock__name">Status bar</span>
+      <span>The only machine-state surface</span>
+      <span class="titleblock__spec">24 px · 11 px type</span>
+    </div>
+
+    <div class="plate__body">
+      <div class="scroller">
+        <div class="spec" style="min-width: 640px; border: 1px solid var(--s-line)">
+          <div class="status">
+            <span class="status__seg"><b>Payments</b><span class="status__mono">7f2ac9d1</span></span>
+            <i class="status__sep"></i><span class="status__seg">Cache on</span>
+            <i class="status__sep"></i><span class="status__seg">Online</span>
+            <span class="status__spacer"></span>
+            <span class="status__seg status__mono">1.4%</span>
+            <i class="status__sep"></i><span class="status__seg status__mono">184 MB</span>
+            <i class="status__sep"></i><span class="status__seg status__mono">4 views</span>
+            <i class="status__sep"></i><span class="status__seg">WebKitGTK</span>
+          </div>
+          <div class="status" style="border-top: 1px solid var(--s-line-subtle)">
+            <span class="status__seg" style="color: var(--s-warning)"><b style="color: var(--s-warning)">Staging</b><span class="status__mono">b03f81ce</span></span>
+            <i class="status__sep"></i><span class="status__seg" style="color: var(--s-warning)">Cache off</span>
+            <i class="status__sep"></i><span class="status__seg" style="color: var(--s-warning)">Offline</span>
+            <span class="status__spacer"></span>
+            <span class="status__seg">meters off</span>
+          </div>
+          <div class="status" style="border-top: 1px solid var(--s-line-subtle); color: var(--s-success)">
+            <span class="status__seg">✓ Session saved</span>
+            <span class="status__spacer"></span>
+            <span class="status__seg" style="color: var(--s-fg-3)">dismiss</span>
+          </div>
+        </div>
+      </div>
+
+      <table class="data" style="margin-top: 22px">
+        <thead><tr><th>Segment</th><th>Reports</th></tr></thead>
+        <tbody>
+          <tr><td>Profile</td><td>Active workspace and the first 8 characters of its profile id — proof of which store you are in.</td></tr>
+          <tr><td>Cache state</td><td>Amber when the profile is non-persistent, whether by choice or platform limitation.</td></tr>
+          <tr><td>Connection</td><td>Event-driven only. Polling a canary URL would be more accurate and would break the no-background-work rule.</td></tr>
+          <tr><td>CPU · memory</td><td>Opt-in. The backend samples nothing until this bar subscribes, and stops when it unmounts.</td></tr>
+          <tr><td>Views</td><td>Live content webviews, so a leaked tab is visible.</td></tr>
+          <tr><td>Engine</td><td>WebKitGTK, WebView2 or WKWebView — which one you are actually testing against.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 07 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 07</span>
+      <span class="titleblock__name">First launch &amp; empty states</span>
+      <span>Two distinct moments</span>
+      <span class="titleblock__spec">shown once vs. shown often</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        First run has one job: explain the two things that make this app different, then get out of
+        the way. An empty workspace is a different moment entirely — the product is already
+        understood, so it offers actions rather than explanation.
+      </p>
+
+      <div class="scroller">
+        <div style="display: flex; gap: 16px; min-width: 720px">
+          <div class="spec" style="flex: 1.4; border: 1px solid var(--s-line); height: 320px">
+            <div class="empty">
+              <div class="empty__inner">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 22px">
+                  <span class="empty__mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+                  </span>
+                  <div>
+                    <h3>Workspace Browser</h3>
+                    <p>A browser stripped down to what you need.</p>
+                  </div>
+                </div>
+                <ul>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span><b>Every workspace is a separate profile</b>Cookies, cache, local storage, IndexedDB and service workers never cross a boundary. Two workspaces on the same site are two independent logins.</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    <span><b>Nothing is saved unless you save it</b>Closing the app throws your tabs away — on purpose. Save a session and load it by name.</span>
+                  </li>
+                </ul>
+                <div style="display: flex; gap: 8px">
+                  <span class="btn btn--primary">＋ Create your first workspace</span>
+                  <span class="btn btn--secondary">Import</span>
+                </div>
+                <p style="margin: 18px 0 0; font-size: 11px; color: var(--s-fg-3); display: flex; align-items: center; gap: 8px">
+                  Everything is reachable from the command palette <span class="kbd">Ctrl</span><span class="kbd">K</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec" style="flex: 1; border: 1px solid var(--s-line); height: 320px">
+            <div class="empty" style="text-align: center">
+              <div>
+                <p style="font-size: 14px; font-weight: 500; color: var(--s-fg); margin: 0">Grafana</p>
+                <p style="margin: 4px 0 0">No open tabs in this workspace.</p>
+                <div style="display: flex; gap: 8px; justify-content: center; margin-top: 18px">
+                  <span class="btn btn--secondary">＋ New tab <span class="kbd">Ctrl+T</span></span>
+                  <span class="btn btn--ghost">Load a session</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 08 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 08</span>
+      <span class="titleblock__name">Settings</span>
+      <span>Workspace &amp; global</span>
+      <span class="titleblock__spec">capability-aware</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        The backend reports what the running platform can actually enforce, and controls it cannot
+        honour are disabled with the reason stated. A toggle that silently does nothing is worse
+        than no toggle — so on macOS the JavaScript switch says why it is off rather than pretending.
+      </p>
+
+      <div class="scroller">
+        <div style="display: flex; gap: 16px; min-width: 720px">
+          <div class="spec modal" style="flex: 1; max-width: none">
+            <div style="padding: 12px 16px; border-bottom: 1px solid var(--s-line-subtle)">
+              <div style="font-size: 14px; font-weight: 600">Workspace settings</div>
+              <div style="font-size: 11px; color: var(--s-fg-2); margin-top: 2px">
+                Applies to “Payments” only. Every workspace has its own profile.
+              </div>
+            </div>
+            <div class="settings__body">
+              <div class="sec">Profile &amp; storage</div>
+              <div style="border: 1px solid var(--s-line); border-radius: 5px; background: var(--s-sunken); padding: 8px 10px; font-size: 11px">
+                <div style="display: flex; justify-content: space-between; gap: 12px">
+                  <span style="color: var(--s-fg-3)">Profile directory</span>
+                  <span style="font-family: var(--mono); color: var(--s-fg-2)">…/profiles/7f2ac9d1…</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 4px">
+                  <span style="color: var(--s-fg-3)">On disk</span>
+                  <span style="font-family: var(--mono); color: var(--s-fg-2)">48.2 MB</span>
+                </div>
+              </div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">Cache</p><p class="fld__hint">Off puts the whole profile in a non-persistent store.</p></div>
+                <span class="sw sw--on"></span>
+              </div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">Cookies</p><p class="fld__hint">Off also makes the profile non-persistent.</p></div>
+                <span class="sw sw--on"></span>
+              </div>
+
+              <div class="sec">Engine</div>
+              <div class="fld fld--off">
+                <div class="fld__t">
+                  <p class="fld__name">JavaScript</p>
+                  <p class="fld__hint fld__hint--warn">Not supported on this platform — WKWebView exposes no hook for this</p>
+                </div>
+                <span class="sw"></span>
+              </div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">DevTools</p><p class="fld__hint">Allows the DevTools toggle for this workspace's tabs.</p></div>
+                <span class="sw sw--on"></span>
+              </div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">User agent</p><p class="fld__hint">Blank for the platform default. Changing this rebuilds the webviews.</p></div>
+                <span class="inp" style="display: inline-flex; align-items: center; color: var(--s-fg-3); font-family: var(--mono); font-size: 11px">Default</span>
+              </div>
+
+              <div class="sec">Danger zone</div>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--s-line); border-radius: 5px; padding: 8px 10px">
+                  <div><p class="fld__name" style="margin: 0">Clear session data</p><p class="fld__hint" style="margin: 2px 0 0">Deletes cookies, cache and storage. Tabs stay open.</p></div>
+                  <span class="btn btn--secondary" style="height: 24px; font-size: 11px">Clear</span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid rgba(248,113,113,0.4); border-radius: 5px; padding: 8px 10px">
+                  <div><p class="fld__name" style="margin: 0">Reset profile</p><p class="fld__hint" style="margin: 2px 0 0">Rotates to a brand-new empty profile. Every tab closes.</p></div>
+                  <span class="btn btn--danger" style="height: 24px; font-size: 11px">Reset</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec modal" style="flex: 1; max-width: none">
+            <div style="padding: 12px 16px; border-bottom: 1px solid var(--s-line-subtle)">
+              <div style="font-size: 14px; font-weight: 600">Preferences</div>
+              <div style="font-size: 11px; color: var(--s-fg-2); margin-top: 2px">Applies to every workspace.</div>
+            </div>
+            <div class="settings__tabs">
+              <button class="settings__tab settings__tab--on">General</button>
+              <button class="settings__tab">Shortcuts</button>
+              <button class="settings__tab">Plugins</button>
+            </div>
+            <div class="settings__body">
+              <div class="sec">Appearance</div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">Theme</p></div>
+                <span class="inp" style="display: inline-flex; align-items: center; justify-content: space-between; min-width: 110px; font-size: 12px">Dark <span style="color: var(--s-fg-3)">▾</span></span>
+              </div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">Accent</p><p class="fld__hint">Workspaces can override this individually.</p></div>
+                <span style="display: flex; gap: 6px; align-items: center">
+                  <i style="width: 16px; height: 16px; border-radius: 999px; background: #5b8def; box-shadow: 0 0 0 2px var(--s-overlay), 0 0 0 4px var(--s-fg)"></i>
+                  <i style="width: 16px; height: 16px; border-radius: 999px; background: #7c5cff"></i>
+                  <i style="width: 16px; height: 16px; border-radius: 999px; background: #22c55e"></i>
+                  <i style="width: 16px; height: 16px; border-radius: 999px; background: #f59e0b"></i>
+                  <i style="width: 16px; height: 16px; border-radius: 999px; background: #ef4444"></i>
+                  <i style="width: 16px; height: 16px; border-radius: 999px; background: #14b8a6"></i>
+                </span>
+              </div>
+
+              <div class="sec">Browsing</div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">Always show the address bar</p><p class="fld__hint">Off keeps it collapsed until Ctrl+L.</p></div>
+                <span class="sw"></span>
+              </div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">Confirm before discarding tabs</p><p class="fld__hint">Sessions are never saved automatically.</p></div>
+                <span class="sw sw--on"></span>
+              </div>
+
+              <div class="sec">System</div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">Resource meters</p><p class="fld__hint">Off means the backend samples nothing at all.</p></div>
+                <span class="sw sw--on"></span>
+              </div>
+              <div class="fld">
+                <div class="fld__t"><p class="fld__name">Downloads folder</p><p class="fld__hint">Blank uses the system default.</p></div>
+                <span class="inp" style="display: inline-flex; align-items: center; color: var(--s-fg-3); font-family: var(--mono); font-size: 11px">System default</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 09 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 09</span>
+      <span class="titleblock__name">Command palette</span>
+      <span>Ctrl+K</span>
+      <span class="titleblock__spec">where the toolbar's restraint is paid for</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        The toolbar carries six actions. Everything else lives here — a toolbar that grows is a
+        toolbar nobody reads. Workspaces are searchable alongside commands, and plugin-contributed
+        commands appear with a <code>no host</code> badge until a plugin host exists to run them.
+      </p>
+
+      <div class="scroller">
+        <div style="display: flex; gap: 16px; justify-content: center; padding: 8px 0; min-width: 520px">
+          <div class="spec modal">
+            <div class="modal__search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <input value="res" readonly aria-label="Search commands" />
+              <span class="kbd">Esc</span>
+            </div>
+            <div class="modal__list">
+              <div class="pal pal--sel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                <span class="pal__name">Reload</span><span class="pal__cat">Navigation</span><span class="kbd">Ctrl+R</span>
+              </div>
+              <div class="pal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span class="pal__name">Hard Reload</span><span class="pal__cat">Navigation</span><span class="kbd">Ctrl+Shift+R</span>
+              </div>
+              <div class="pal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <span class="pal__name">Reset Profile</span><span class="pal__cat">Workspace</span>
+              </div>
+              <div class="pal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <span class="pal__name">Reopen Closed Tab</span><span class="pal__cat">Tab</span><span class="kbd">Ctrl+Shift+T</span>
+              </div>
+              <div class="pal">
+                <span style="width: 14px; display: grid; place-items: center"><i style="width: 6px; height: 6px; border-radius: 999px; background: var(--s-line-strong)"></i></span>
+                <span class="pal__name">Reload Without Cache</span>
+                <span class="pal__cat" style="color: var(--s-warning)">no host</span>
+                <span class="pal__cat">Plugin</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 10 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 10</span>
+      <span class="titleblock__name">Colour</span>
+      <span>Dark / light pairs</span>
+      <span class="titleblock__spec">semantic tokens only</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        No component names a hex value. Raw values live on <code>:root</code> and <code>.dark</code>,
+        bridged into utilities via <code>@theme inline</code>, so a theme switch is a class toggle
+        and recolouring the app is one variable assignment. Depth comes from a 1px line and one
+        surface step — never a shadow stack, never a gradient.
+      </p>
+
+      <div class="grid grid--tokens">
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#0f1115"></i><i class="swatch__chip" style="background:#fff"></i></span>
+          <span class="swatch__name">--wb-base</span>
+          <span class="swatch__vals"><span>#0F1115</span><span>#FFFFFF</span></span>
+          <span class="swatch__use">Window ground.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#14161b"></i><i class="swatch__chip" style="background:#f6f7f9"></i></span>
+          <span class="swatch__name">--wb-surface</span>
+          <span class="swatch__vals"><span>#14161B</span><span>#F6F7F9</span></span>
+          <span class="swatch__use">Rail, tab strip, toolbar, status bar.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#1a1d24"></i><i class="swatch__chip" style="background:#fff"></i></span>
+          <span class="swatch__name">--wb-raised</span>
+          <span class="swatch__vals"><span>#1A1D24</span><span>#FFFFFF</span></span>
+          <span class="swatch__use">Active tab, hover, menus.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#1f232c"></i><i class="swatch__chip" style="background:#fff"></i></span>
+          <span class="swatch__name">--wb-overlay</span>
+          <span class="swatch__vals"><span>#1F232C</span><span>#FFFFFF</span></span>
+          <span class="swatch__use">Dialogs and the palette.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#101216"></i><i class="swatch__chip" style="background:#eef0f3"></i></span>
+          <span class="swatch__name">--wb-sunken</span>
+          <span class="swatch__vals"><span>#101216</span><span>#EEF0F3</span></span>
+          <span class="swatch__use">Inputs and wells.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#2a2f3a"></i><i class="swatch__chip" style="background:#dde1e6"></i></span>
+          <span class="swatch__name">--wb-border</span>
+          <span class="swatch__vals"><span>#2A2F3A</span><span>#DDE1E6</span></span>
+          <span class="swatch__use">Inputs, cards, dialogs.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#e4e7ec"></i><i class="swatch__chip" style="background:#14161b"></i></span>
+          <span class="swatch__name">--wb-text</span>
+          <span class="swatch__vals"><span>#E4E7EC</span><span>#14161B</span></span>
+          <span class="swatch__use">Primary text.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#9ba3b0"></i><i class="swatch__chip" style="background:#566072"></i></span>
+          <span class="swatch__name">--wb-text-secondary</span>
+          <span class="swatch__vals"><span>#9BA3B0</span><span>#566072</span></span>
+          <span class="swatch__use">Labels, inactive tabs.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#6b7280"></i><i class="swatch__chip" style="background:#8a93a2"></i></span>
+          <span class="swatch__name">--wb-text-muted</span>
+          <span class="swatch__vals"><span>#6B7280</span><span>#8A93A2</span></span>
+          <span class="swatch__use">Hints, status bar, metadata.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#5b8def"></i><i class="swatch__chip" style="background:#2f6be0"></i></span>
+          <span class="swatch__name">--wb-accent</span>
+          <span class="swatch__vals"><span>#5B8DEF</span><span>#2F6BE0</span></span>
+          <span class="swatch__use">User-overridable, per workspace too. Foreground is picked by luminance.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#4ade80"></i><i class="swatch__chip" style="background:#17803d"></i></span>
+          <span class="swatch__name">--wb-success</span>
+          <span class="swatch__vals"><span>#4ADE80</span><span>#17803D</span></span>
+          <span class="swatch__use">Confirmations. Semantic, never the accent.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#fbbf24"></i><i class="swatch__chip" style="background:#a35a07"></i></span>
+          <span class="swatch__name">--wb-warning</span>
+          <span class="swatch__vals"><span>#FBBF24</span><span>#A35A07</span></span>
+          <span class="swatch__use">Non-persistent profile, offline, unsupported setting.</span>
+        </div>
+        <div class="swatch">
+          <span class="swatch__chips"><i class="swatch__chip" style="background:#f87171"></i><i class="swatch__chip" style="background:#c62f2f"></i></span>
+          <span class="swatch__name">--wb-danger</span>
+          <span class="swatch__vals"><span>#F87171</span><span>#C62F2F</span></span>
+          <span class="swatch__use">Destructive actions, failed loads.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 11 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 11</span>
+      <span class="titleblock__name">Typography, spacing, geometry</span>
+      <span>The measurable half</span>
+      <span class="titleblock__spec">4 px base · 2 px half-steps</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        The shell lives at 12–13px. Monospace is not decoration — it marks machine-owned text:
+        URLs, profile ids, paths, key chords, plugin ids. If a human wrote it, it is sans.
+      </p>
+
+      <div style="border: 1px solid var(--hairline)">
+        <div style="padding: 4px 14px">
+          <div class="type-row">
+            <span class="type-row__key">micro · 11/14</span>
+            <span class="type-row__sample" style="font-size: 11px; line-height: 14px">Status bar, keyboard chips, URL readout, hints</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__key">small · 12/16</span>
+            <span class="type-row__sample" style="font-size: 12px; line-height: 16px">Tabs, labels, menu items, buttons</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__key">base · 13/18</span>
+            <span class="type-row__sample" style="font-size: 13px; line-height: 18px">Body default across the shell</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__key">md · 14/20</span>
+            <span class="type-row__sample" style="font-size: 14px; line-height: 20px; font-weight: 600">Dialog titles</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__key">lg · 16/22</span>
+            <span class="type-row__sample" style="font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em">First-run heading</span>
+          </div>
+          <div class="type-row">
+            <span class="type-row__key">mono · 11</span>
+            <span class="type-row__sample" style="font-family: var(--mono); font-size: 11px">ledger.payments.internal/accounts/4821 · 7f2ac9d1 · Ctrl+Shift+R</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="note" style="margin-top: 28px">
+        A 4px base with 2px half-steps, because 28px and 36px chrome cannot be padded on a pure 4px
+        grid without wasting a row.
+      </p>
+
+      <div class="ruler">
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 2px"></i><span class="ruler__val">2</span></span>
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 4px"></i><span class="ruler__val">4</span></span>
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 6px"></i><span class="ruler__val">6</span></span>
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 8px"></i><span class="ruler__val">8</span></span>
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 10px"></i><span class="ruler__val">10</span></span>
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 12px"></i><span class="ruler__val">12</span></span>
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 16px"></i><span class="ruler__val">16</span></span>
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 20px"></i><span class="ruler__val">20</span></span>
+        <span class="ruler__step" style="width: 22px"><i class="ruler__bar" style="height: 24px"></i><span class="ruler__val">24</span></span>
+      </div>
+
+      <table class="data" style="margin-top: 28px">
+        <thead><tr><th>Token</th><th>Value</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>--wb-rail-width</td><td class="num">52 px</td><td>Collapsed workspace rail</td></tr>
+          <tr><td>--wb-rail-width-expanded</td><td class="num">208 px</td><td>With labels</td></tr>
+          <tr><td>--wb-tabstrip-height</td><td class="num">36 px</td><td>Tab: 176 px, 36 px when pinned</td></tr>
+          <tr><td>--wb-toolbar-height</td><td class="num">28 px</td><td>24 px icon buttons</td></tr>
+          <tr><td>--wb-statusbar-height</td><td class="num">24 px</td><td>11 px type</td></tr>
+          <tr><td>--wb-radius-sm / md / lg / xl</td><td class="num">3 / 5 / 8 / 12 px</td><td>Large radii read as bubbly at this density</td></tr>
+          <tr><td>--wb-duration-fast</td><td class="num">120 ms</td><td>Hover, press, focus, opacity</td></tr>
+          <tr><td>--wb-duration-base</td><td class="num">160 ms</td><td>Rail expand, dialogs</td></tr>
+          <tr><td>--wb-ease</td><td class="num">cubic-bezier(.2,0,.13,1)</td><td>Fast-out, slow-in, no overshoot</td></tr>
+        </tbody>
+      </table>
+
+      <p class="note note--after">
+        Chrome heights are tokens because the backend positions native webviews against them —
+        changing a value here moves real webviews. Nothing that alters layout is animated, and
+        <code>prefers-reduced-motion</code> collapses every duration globally.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 12 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 12</span>
+      <span class="titleblock__name">Component library</span>
+      <span>Primitives</span>
+      <span class="titleblock__spec">4 intents × 5 sizes</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        <code>ghost</code> is the workhorse: nearly every control in the chrome is a ghost icon
+        button, because a filled button in a 28px toolbar reads as clutter. Focus is always visible
+        and always the accent — developer tools get driven from the keyboard, so an invisible focus
+        ring is a bug, not a style.
+      </p>
+
+      <div class="scroller">
+        <div class="spec" style="min-width: 560px; border: 1px solid var(--s-line); border-radius: 6px">
+          <div class="bench">
+            <span class="bench__label">Button — intent</span>
+            <span class="btn btn--primary">Save changes</span>
+            <span class="btn btn--secondary">Cancel</span>
+            <span class="btn btn--ghost">Restore defaults</span>
+            <span class="btn btn--danger">Delete workspace</span>
+            <span class="btn btn--secondary" disabled style="opacity: 0.4">Disabled</span>
+          </div>
+          <div class="bench" style="border-top: 1px solid var(--s-line-subtle)">
+            <span class="bench__label">Button — size</span>
+            <span class="btn btn--secondary" style="height: 24px; font-size: 11px; padding: 0 8px">sm 24</span>
+            <span class="btn btn--secondary" style="height: 28px; font-size: 12px; padding: 0 10px">md 28</span>
+            <span class="btn btn--secondary" style="height: 32px; padding: 0 12px">lg 32</span>
+            <span class="tb" style="border: 1px solid var(--s-line)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+          </div>
+          <div class="bench" style="border-top: 1px solid var(--s-line-subtle)">
+            <span class="bench__label">Input · switch · keyboard</span>
+            <span class="inp" style="display: inline-flex; align-items: center; color: var(--s-fg-3)">Placeholder</span>
+            <span class="inp inp--focus" style="display: inline-flex; align-items: center">Focused<i class="addr__caret" style="margin-left: 1px"></i></span>
+            <span class="sw sw--on"></span>
+            <span class="sw"></span>
+            <span class="kbd">Ctrl</span><span class="kbd">Shift</span><span class="kbd">T</span>
+          </div>
+          <div class="bench" style="border-top: 1px solid var(--s-line-subtle)">
+            <span class="bench__label">Status feedback</span>
+            <span style="font-size: 11px; color: var(--s-success)">✓ Session saved</span>
+            <span style="font-size: 11px; color: var(--s-warning)">⚠ Profile is non-persistent on this platform</span>
+            <span style="font-size: 11px; color: var(--s-danger)">✕ workspace name cannot be empty</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ plate 13 ══ -->
+  <section class="plate">
+    <div class="titleblock">
+      <span class="titleblock__no">Plate 13</span>
+      <span class="titleblock__name">Iconography</span>
+      <span>1.5–2 px stroke, 24 grid</span>
+      <span class="titleblock__spec">rendered at 14 px in chrome</span>
+    </div>
+
+    <div class="plate__body">
+      <p class="note">
+        A single stroke weight throughout, no filled icons, no two-tone. The app mark is the
+        product's own layout abstracted — an accent workspace rail beside a content pane with one
+        active tab — built from two large shapes so it survives 16px.
+      </p>
+
+      <div class="appmark" style="margin-bottom: 24px">
+        <span class="appmark__box">
+          <svg viewBox="0 0 512 512" width="88" height="88" role="img" aria-label="Workspace Browser app icon">
+            <rect width="512" height="512" rx="112" fill="#14161B" />
+            <rect x="96" y="112" width="80" height="288" rx="28" fill="#5B8DEF" />
+            <rect x="200" y="112" width="216" height="288" rx="28" fill="#333A47" />
+            <rect x="224" y="140" width="72" height="20" rx="10" fill="#8FB4F5" />
+          </svg>
+          <span>512</span>
+        </span>
+        <span class="appmark__box">
+          <svg viewBox="0 0 512 512" width="44" height="44" aria-hidden="true">
+            <rect width="512" height="512" rx="112" fill="#14161B" />
+            <rect x="96" y="112" width="80" height="288" rx="28" fill="#5B8DEF" />
+            <rect x="200" y="112" width="216" height="288" rx="28" fill="#333A47" />
+            <rect x="224" y="140" width="72" height="20" rx="10" fill="#8FB4F5" />
+          </svg>
+          <span>128</span>
+        </span>
+        <span class="appmark__box">
+          <svg viewBox="0 0 512 512" width="32" height="32" aria-hidden="true">
+            <rect width="512" height="512" rx="112" fill="#14161B" />
+            <rect x="96" y="112" width="80" height="288" rx="28" fill="#5B8DEF" />
+            <rect x="200" y="112" width="216" height="288" rx="28" fill="#333A47" />
+            <rect x="224" y="140" width="72" height="20" rx="10" fill="#8FB4F5" />
+          </svg>
+          <span>32</span>
+        </span>
+        <span class="appmark__box">
+          <svg viewBox="0 0 512 512" width="16" height="16" aria-hidden="true">
+            <rect width="512" height="512" rx="112" fill="#14161B" />
+            <rect x="96" y="112" width="80" height="288" rx="28" fill="#5B8DEF" />
+            <rect x="200" y="112" width="216" height="288" rx="28" fill="#333A47" />
+            <rect x="224" y="140" width="72" height="20" rx="10" fill="#8FB4F5" />
+          </svg>
+          <span>16</span>
+        </span>
+      </div>
+
+      <div class="icons">
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>back</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg><span>forward</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>reload</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>hard&nbsp;reload</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg><span>home</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>new&nbsp;tab</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg><span>close</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9 10.76V4h6v6.76a2 2 0 0 0 .59 1.42L18 14.5H6l2.41-2.32A2 2 0 0 0 9 10.76z"/></svg><span>pin</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>duplicate</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><span>devtools</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>sessions</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>save</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg><span>settings</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg><span>profile</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>reset</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>secure</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/></svg><span>insecure</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>search</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span>workspaces</span></span>
+        <span class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM4 14h6v6H4zM14 4h6v16h-6z"/></svg><span>layout</span></span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <span>Workspace Browser · design plates</span>
+    <span>Rust · Tauri 2 · React 19 · Tailwind 4</span>
+    <span>Every specimen is live CSS, not an image</span>
+    <span>Rev 0.1.0</span>
+  </footer>
+</div>
+
+<script>
+  // ── Plate 01: the address bar demonstrates its own expand behaviour ──
+  const addr = document.getElementById('addr-demo')
+  if (addr) {
+    const collapsed = addr.innerHTML
+    const expanded =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>' +
+      '<span class="addr__url" style="color: var(--s-fg)">' +
+      'https://ledger.payments.internal/accounts/4821/entries<i class="addr__caret"></i></span>'
+
+    addr.addEventListener('click', () => {
+      const open = addr.classList.toggle('addr--open')
+      addr.innerHTML = open ? expanded : collapsed
+      addr.setAttribute('aria-label', open ? 'Address bar, editing' : 'Address bar, click to edit')
+    })
+  }
+
+  // ── Plate 03: workspace switching ──
+  const WORKSPACES = [
+    {
+      name: 'Payments',
+      profile: '7f2ac9d1',
+      cache: 'Cache on',
+      warn: false,
+      origin: 'ledger.payments.internal',
+      path: '/accounts/4821/entries',
+      tabs: [
+        { label: 'Ledger', pinned: true },
+        { label: 'Ledger — Payments', active: true },
+        { label: 'api.payments.internal', loading: true },
+      ],
+    },
+    {
+      name: 'Admin',
+      profile: 'c19e04b7',
+      cache: 'Cache on',
+      warn: false,
+      origin: 'admin.internal',
+      path: '/users?role=owner',
+      tabs: [
+        { label: 'Users', active: true },
+        { label: 'Audit log' },
+      ],
+    },
+    {
+      name: 'Grafana',
+      profile: '3ad7e52f',
+      cache: 'Cache on',
+      warn: false,
+      origin: 'grafana.internal',
+      path: '/d/checkout-latency',
+      tabs: [{ label: 'Checkout latency', active: true }],
+    },
+    {
+      name: 'Staging',
+      profile: 'b03f81ce',
+      cache: 'Cache off',
+      warn: true,
+      origin: 'app.staging.internal',
+      path: '/',
+      tabs: [
+        { label: 'app.staging.internal', active: true },
+        { label: 'mailhog', error: true },
+      ],
+    },
+  ]
+
+  const rail = document.getElementById('demo-rail')
+  const tabsEl = document.getElementById('demo-tabs')
+
+  function renderWorkspace(index) {
+    const ws = WORKSPACES[index]
+    if (!ws || !tabsEl) return
+
+    rail.querySelectorAll('.ws').forEach((btn, i) => {
+      btn.setAttribute('aria-current', String(i === index))
+    })
+
+    tabsEl.innerHTML =
+      ws.tabs
+        .map((tab) => {
+          if (tab.pinned) {
+            return (
+              '<button class="tab tab--pinned"><span class="dot dot--pin">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11">' +
+              '<path d="M12 17v5M9 10.76V4h6v6.76a2 2 0 0 0 .59 1.42L18 14.5H6l2.41-2.32A2 2 0 0 0 9 10.76z"/>' +
+              '</svg></span></button>'
+            )
+          }
+          const status = tab.loading
+            ? '<span class="dot"><i class="dot--spin"></i></span>'
+            : tab.error
+              ? '<span class="dot"><i class="dot--err"></i></span>'
+              : '<span class="dot"></span>'
+          return (
+            '<button class="tab' +
+            (tab.active ? ' tab--active' : '') +
+            '">' +
+            (tab.active ? '<i class="tab__accent"></i>' : '') +
+            status +
+            '<span class="tab__label">' +
+            tab.label +
+            '</span><span class="tab__x">×</span></button>'
+          )
+        })
+        .join('') + '<button class="tab__new" aria-label="New tab">+</button>'
+
+    document.getElementById('demo-url').innerHTML =
+      '<b>' + ws.origin + '</b><span>' + ws.path + '</span>'
+    document.getElementById('demo-name').textContent = ws.name
+    document.getElementById('demo-profile').textContent = ws.profile
+    document.getElementById('demo-stamp').textContent = ws.name
+
+    const cache = document.getElementById('demo-cache')
+    cache.textContent = ws.cache
+    cache.style.color = ws.warn ? 'var(--s-warning)' : ''
+
+    // The accent follows the workspace — the whole point of the coloured rail.
+    const accent = rail.querySelectorAll('.ws')[index].style.getPropertyValue('--ws-accent')
+    document.getElementById('switch-demo').style.setProperty('--s-accent', accent.trim())
+  }
+
+  if (rail) {
+    rail.querySelectorAll('.ws').forEach((btn) => {
+      btn.addEventListener('click', () => renderWorkspace(Number(btn.dataset.ws)))
+    })
+    renderWorkspace(0)
+  }
+
+  // ── Plate 03: rail width ──
+  const narrow = document.getElementById('rail-narrow')
+  const wide = document.getElementById('rail-wide')
+  if (narrow && wide && rail) {
+    const setWide = (isWide) => {
+      rail.classList.toggle('rail--wide', isWide)
+      narrow.setAttribute('aria-pressed', String(!isWide))
+      wide.setAttribute('aria-pressed', String(isWide))
+    }
+    narrow.addEventListener('click', () => setWide(false))
+    wide.addEventListener('click', () => setWide(true))
+  }
+</script>

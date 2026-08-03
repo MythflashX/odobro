@@ -1,0 +1,113 @@
+Design a modern desktop application for developers called "Workspace Browser" (name is temporary).
+
+The application is NOT a general-purpose web browser. It is a lightweight workspace manager built around an embedded webview. Its purpose is to isolate sessions into independent profiles while remaining extremely lightweight and distraction-free.
+
+Design philosophy:
+- Minimal
+- Fast
+- Native desktop feel
+- Developer-first
+- Functional over flashy
+- Similar simplicity to Ghostty, LazyGit, Warp, or modern JetBrains tools.
+- No skeuomorphic browser chrome.
+- No unnecessary gradients.
+- Dark mode first.
+
+Requirements:
+
+1. Multiple Workspaces
+- Left sidebar showing workspaces.
+- Each workspace has:
+  - name
+  - icon
+  - URL
+  - profile
+- Switching workspace instantly changes to that isolated profile.
+
+2. Tab System
+- Each workspace supports multiple tabs.
+- Tabs look clean and compact.
+- Easy to close, duplicate, pin, and reopen.
+
+3. Address Bar
+- Compact.
+- Hidden by default if possible.
+- Can be expanded with shortcut.
+- Shows current URL.
+
+4. Toolbar
+Include only essential actions:
+- Refresh
+- Hard Refresh
+- Back
+- Forward
+- New Tab
+- Workspace Settings
+- Toggle DevTools
+
+5. Session Management
+Instead of automatically saving sessions, provide:
+- Save Session
+- Load Session
+- Clear Session
+- Reset Profile
+
+The default behavior should NOT persist browsing sessions unless the user explicitly chooses to save one.
+
+6. Workspace Settings
+Each workspace can configure:
+- URL
+- Profile location
+- User Agent (optional)
+- Custom launch arguments
+- Cache enabled/disabled
+- Cookies enabled/disabled
+- JavaScript enabled
+- Hardware acceleration
+- Window title override
+
+7. Status Area
+Bottom status bar showing:
+- Memory usage
+- CPU usage
+- Active profile
+- Cache state
+- Connection status
+
+8. Preferences
+Global settings:
+- Theme
+- Accent color
+- Keyboard shortcuts
+- Default homepage
+- Default zoom
+- Auto update
+- Downloads folder
+
+9. UI Style
+Avoid looking like Chrome.
+Avoid looking like Electron apps from 2018.
+Aim for something between:
+- Ghostty
+- VS Code
+- JetBrains IDEs
+- Obsidian
+- Warp Terminal
+
+10. Deliverables
+Produce:
+- Desktop mockups
+- Light and Dark themes
+- Window layout
+- Workspace switching flow
+- Tab interactions
+- Settings pages
+- Empty state
+- First launch experience
+- Icons
+- Design system
+- Typography
+- Spacing system
+- Component library
+
+The overall feeling should be "a browser stripped down to only what developers actually need."
