@@ -54,6 +54,16 @@ pub struct WorkspaceSettings {
     pub zoom: f64,
     /// Whether the devtools toggle is available for this workspace's webviews.
     pub devtools: bool,
+    /// Vimium-style keyboard control in pages: `f`/`F` link hints, `j`/`k`/
+    /// `d`/`u`/`gg`/`G` scrolling. Off when a site needs those letters itself.
+    #[serde(default = "default_true")]
+    pub vim_keys: bool,
+}
+
+/// serde's `default` on the container gives `bool::default()` (false); this
+/// exists so settings blobs written before `vimKeys` adopt **on**, not off.
+fn default_true() -> bool {
+    true
 }
 
 /// What a tab shares with its neighbours.
@@ -89,6 +99,7 @@ impl Default for WorkspaceSettings {
             window_title: None,
             zoom: 1.0,
             devtools: true,
+            vim_keys: true,
         }
     }
 }
@@ -247,6 +258,13 @@ mod tests {
     fn old_settings_blobs_become_isolated() {
         let s: WorkspaceSettings = serde_json::from_str(r#"{"cacheEnabled":true}"#).unwrap();
         assert_eq!(s.tab_mode, TabMode::Isolated);
+    }
+
+    /// Settings written before `vimKeys` existed adopt it as on.
+    #[test]
+    fn old_settings_blobs_get_vim_keys() {
+        let s: WorkspaceSettings = serde_json::from_str(r#"{"cacheEnabled":true}"#).unwrap();
+        assert!(s.vim_keys);
     }
 
     #[test]

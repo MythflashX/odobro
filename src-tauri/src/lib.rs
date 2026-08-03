@@ -120,6 +120,7 @@ pub fn run() {
             // content bridge
             commands::browsing::bridge_keydown,
             commands::browsing::bridge_page_state,
+            commands::browsing::bridge_open_url,
             // sessions
             commands::sessions::session_list,
             commands::sessions::session_save,

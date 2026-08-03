@@ -238,6 +238,16 @@ export function WorkspaceSettingsDialog() {
             />
           </Field>
 
+          <Field
+            label="Vim keys"
+            hint="Vimium-style control inside pages: press f to label everything clickable and type the label to click it (F opens links in a new tab); j/k/d/u/gg/G scroll. Never fires while typing in a form. Turn off if a site needs those keys. Applies to newly opened tabs."
+          >
+            <Switch
+              checked={draft.settings.vimKeys}
+              onCheckedChange={(v) => patchSettings({ vimKeys: v })}
+            />
+          </Field>
+
           <Field label="Zoom">
             <Select
               value={String(draft.settings.zoom)}

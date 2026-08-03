@@ -280,7 +280,7 @@ impl WebviewHost {
         let tab_id = spec.tab_id.to_string();
 
         let mut builder = WebviewBuilder::new(&label, WebviewUrl::External(url))
-            .initialization_script(script_for(spec.tab_id, spec.restore_scroll))
+            .initialization_script(script_for(spec.tab_id, spec.restore_scroll, spec.settings.vim_keys))
             .devtools(spec.settings.devtools)
             .zoom_hotkeys_enabled(true)
             .incognito(spec.settings.is_ephemeral())

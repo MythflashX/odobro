@@ -20,6 +20,8 @@ export interface WorkspaceSettings {
   windowTitle: string | null
   zoom: number
   devtools: boolean
+  /** Vimium-style keys in pages: f/F link hints, j/k/d/u/gg/G scrolling. */
+  vimKeys: boolean
 }
 
 export interface Workspace {

@@ -77,6 +77,7 @@ const COMMANDS: &[&str] = &[
     // bridge — the only two commands reachable from remote content
     "bridge_keydown",
     "bridge_page_state",
+    "bridge_open_url",
 ];
 
 fn main() {

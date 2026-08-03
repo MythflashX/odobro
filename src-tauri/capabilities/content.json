@@ -1,12 +1,17 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "content",
-  "description": "Deliberately minimal surface exposed to untrusted remote content webviews. The injected bridge script needs exactly two commands: one to forward keyboard shortcuts that would otherwise be swallowed by the focused page, and one to report navigation/scroll state. No filesystem, dialog, shell or window control is reachable from remote content.",
+  "description": "Deliberately minimal surface exposed to untrusted remote content webviews. The injected bridge script needs exactly three commands: one to forward keyboard shortcuts that would otherwise be swallowed by the focused page, one to report navigation/scroll state, and one to open an http(s) link in a new tab (the Vim-keys `F` gesture — workspace derived server-side from the tab, URL scheme validated). No filesystem, dialog, shell or window control is reachable from remote content.",
   "local": false,
   "remote": {
     "urls": ["http://*", "https://*", "http://*/*", "https://*/*"]
   },
   "windows": ["shell"],
   "webviews": ["content-*"],
-  "permissions": ["core:event:allow-emit", "allow-bridge-keydown", "allow-bridge-page-state"]
+  "permissions": [
+    "core:event:allow-emit",
+    "allow-bridge-keydown",
+    "allow-bridge-page-state",
+    "allow-bridge-open-url"
+  ]
 }

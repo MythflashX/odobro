@@ -356,6 +356,19 @@ figure is observable rather than claimed.
 | `Ctrl+L` | Focus address bar |
 | `Ctrl+R` / `Ctrl+Shift+R` | Reload / hard reload |
 | `Ctrl+F` | Find in page (WebKitGTK's own highlighter; Linux for now) |
+| `f` / `F` | Vim keys: label every clickable element; type a label to click it (`F` opens links in a new tab) |
+| `j` / `k` | Vim keys: scroll down / up |
+| `d` / `u` | Vim keys: scroll half a page down / up |
+| `gg` / `G` | Vim keys: jump to top / bottom |
+| `i` / `Esc` | Vim keys: insert mode (page owns every key) / back to normal mode |
+
+Vim keys are modal, like vim itself: `i` enters insert mode — every key
+belongs to the page until `Esc` returns to normal mode, and a small badge
+shows the mode. `Esc` is never swallowed, so pages that use it (Odoo closes
+dialogs with it) keep working. Regardless of mode, keys never fire while an
+input, textarea, select or rich-text field has focus. Scrolling follows the
+page's real scroller (Odoo scrolls an inner container, not the document).
+The whole layer can be turned off per workspace in Settings → Vim keys.
 | `Ctrl+Shift+I` | Toggle DevTools |
 | `Ctrl+.` | Toggle debug mode — reloads with `?debug=assets` / `?debug=0` (Odoo convention) |
 | `Ctrl+K` | Command palette |

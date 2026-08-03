@@ -443,6 +443,32 @@ pub fn dispatch_shortcut<R: tauri::Runtime>(
     );
 }
 
+/// Opens `url` in a new tab of the calling tab's workspace.
+///
+/// This backs the Vim-keys "open hint in new tab" gesture (`F`). Reachable
+/// from remote pages, so it validates like the other bridge commands: the tab
+/// must exist (workspace is *derived* from it, never taken from the caller)
+/// and the URL must be plain http(s) — no file:, data: or custom schemes can
+/// be smuggled into a webview through this path.
+#[tauri::command]
+pub fn bridge_open_url(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    tab_id: String,
+    url: String,
+) -> Result<TabsSnapshot> {
+    let tab = state.tabs.get(&tab_id)?;
+
+    let parsed: url::Url = url
+        .parse()
+        .map_err(|_| Error::invalid(format!("`{url}` is not a valid URL")))?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return Err(Error::invalid("only http(s) links can open in a new tab"));
+    }
+
+    tab_open(app, state, tab.workspace_id, Some(url))
+}
+
 /// A shortcut forwarded from content, with the context it came from.
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
