@@ -3,45 +3,18 @@
 //! WebKit's stock error page is a bare white sheet that clashes with the
 //! shell and gives no way back. This one matches the app's dark chrome,
 //! states the failing URL and the engine's reason, offers a retry link — and
-//! features a dinosaur, because a browser that runs local Odoo instances
+//! features a kaomoji, because a browser that runs local Odoo instances
 //! spends a lot of time staring at ports that are not up yet.
 
-/// A few dinosaurs so consecutive failures don't feel like a broken record.
-/// Plain ASCII on purpose: it must survive any font the webview falls back to.
-const DINOS: &[(&str, &str)] = &[
-    (
-        r#"
-                     __
-                    / _)  *RAWR*
-           _.----._/ /
-          /         /
-       __/ (  | (  |
-      /__.-'|_|--|_|
-"#,
-        "This port is extinct. Or just not running yet.",
-    ),
-    (
-        r#"
-              __ __
-             (o |_| o)
-              |  ..  |      *sniff sniff*
-          .-._|_|__|_|_.-.
-         / . . . . . . . \
-        |_|            |_|
-"#,
-        "I looked everywhere. There is no server here.",
-    ),
-    (
-        r#"
-            .-=-.          *stomp*
-           /  !  \       *stomp*
-     __   |  __   |
-    / _)__/ (_/ \_|
-   / /           \
-  <_/_|_|-----|_|_|
-"#,
-        "404 million years and still no response.",
-    ),
+/// A few faces so consecutive failures don't feel like a broken record.
+const FACES: &[(&str, &str)] = &[
+    ("OwO", "What's this? No server?"),
+    ("(╯°□°)╯︵ ┻━┻", "Connection refused. Table flipped."),
+    ("(｡•́︿•̀｡)", "I reached out. Nobody answered."),
+    ("¯\\_(ツ)_/¯", "It's just not there."),
+    ("(⊙_⊙;)", "The port stared back. Nothing behind it."),
+    ("UwU", "still no server tho"),
+    ("ʕ•ᴥ•ʔ", "Bear with me — this server is down."),
 ];
 
 /// Renders the full error document for a failed load.
@@ -51,10 +24,10 @@ const DINOS: &[(&str, &str)] = &[
 /// before interpolation.
 pub fn render(uri: &str, reason: &str) -> String {
     let host = host_of(uri);
-    // Deterministic pick: the same host keeps its dinosaur, which reads as
+    // Deterministic pick: the same host keeps its face, which reads as
     // personality rather than randomness.
-    let idx = uri.bytes().map(usize::from).sum::<usize>() % DINOS.len();
-    let (art, quip) = DINOS[idx];
+    let idx = uri.bytes().map(usize::from).sum::<usize>() % FACES.len();
+    let (art, quip) = FACES[idx];
 
     let esc_uri = escape(uri);
     let esc_host = escape(&host);
@@ -81,10 +54,10 @@ pub fn render(uri: &str, reason: &str) -> String {
     gap: 12px; padding: 32px; box-sizing: border-box;
     text-align: center;
   }}
-  pre.dino {{
+  .face {{
     margin: 0; color: #7ee787;
-    font-size: 14px; line-height: 1.25;
-    text-align: left;
+    font-size: 56px; line-height: 1.2;
+    white-space: nowrap;
   }}
   h1 {{ margin: 8px 0 0; font-size: 18px; color: #e6edf3; }}
   .quip {{ margin: 0; color: #8b949e; }}
@@ -105,7 +78,7 @@ pub fn render(uri: &str, reason: &str) -> String {
 </head>
 <body>
   <div class="wrap">
-    <pre class="dino">{esc_art}</pre>
+    <div class="face">{esc_art}</div>
     <h1>Can't reach {esc_host}</h1>
     <p class="quip">{quip}</p>
     <div class="url">{esc_uri}</div>
@@ -160,26 +133,26 @@ mod tests {
     }
 
     #[test]
-    fn every_dino_is_reachable_and_render_never_panics() {
-        for i in 0..(DINOS.len() * 3) {
+    fn every_face_is_reachable_and_render_never_panics() {
+        for i in 0..(FACES.len() * 3) {
             let uri = format!("http://h{i}/");
             let _ = render(&uri, "err");
         }
     }
 
     #[test]
-    fn same_host_keeps_its_dinosaur() {
+    fn same_host_keeps_its_face() {
         let a = render("http://localhost:9019/a", "x");
         let b = render("http://localhost:9019/a", "y");
-        let art = |p: &str| {
-            p.split("<pre class=\"dino\">")
+        let face = |p: &str| {
+            p.split("<div class=\"face\">")
                 .nth(1)
                 .unwrap()
-                .split("</pre>")
+                .split("</div>")
                 .next()
                 .unwrap()
                 .to_string()
         };
-        assert_eq!(art(&a), art(&b));
+        assert_eq!(face(&a), face(&b));
     }
 }
