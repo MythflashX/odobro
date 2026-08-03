@@ -17,6 +17,7 @@ import { WorkspaceSettingsDialog } from '@/components/WorkspaceSettingsDialog'
 import { Overlays } from '@/components/Overlays'
 import { FirstRun } from '@/components/EmptyState'
 import { StartPage } from '@/components/StartPage'
+import { WorkspaceHome } from '@/components/WorkspaceHome'
 
 /**
  * The shell.
@@ -66,6 +67,20 @@ export default function App() {
     }
   }, [applySnapshot])
 
+  useEffect(() => {
+    // Downloads land in ~/Downloads and open with the system viewer; the
+    // notice is so the user knows where the file went.
+    const pending = ipc.events.onDownload((status) => {
+      const name = status.path?.split('/').pop() ?? status.url
+      const notify = useApp.getState().notify
+      if (status.success) notify('success', `Downloaded ${name} — opening`)
+      else notify('error', `Download failed: ${name}`)
+    })
+    return () => {
+      void pending.then((unlisten) => unlisten())
+    }
+  }, [])
+
   if (!ready) {
     // The window is still hidden at this point, so this never actually paints;
     // it exists so a slow bootstrap degrades to an empty surface, not a crash.
@@ -83,7 +98,7 @@ export default function App() {
         {hasWorkspaces && <WorkspaceRail />}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {hasWorkspaces && (
+          {hasWorkspaces && workspace && (
             <>
               <TabStrip />
               <Toolbar />
@@ -94,6 +109,7 @@ export default function App() {
               by the backend; React only draws here when there is no page. */}
           <main className="relative min-h-0 flex-1">
             {!hasWorkspaces && <FirstRun />}
+            {hasWorkspaces && !workspace && <WorkspaceHome />}
             {hasWorkspaces && workspace && showStartPage && <StartPage workspace={workspace} />}
           </main>
 

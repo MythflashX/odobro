@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FolderInput, FolderOutput, Plus, Settings2 } from 'lucide-react'
+import { FolderInput, FolderOutput, PanelLeftClose, PanelLeftOpen, Plus, Settings2 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { useApp } from '@/state/store'
@@ -88,6 +88,12 @@ export function WorkspaceRail() {
       </div>
 
       <div className="wb-divider-t flex flex-col gap-0.5 p-2">
+        <RailAction
+          icon={expanded ? PanelLeftClose : PanelLeftOpen}
+          label={expanded ? 'Collapse' : 'Expand'}
+          expanded={expanded}
+          onClick={() => useApp.getState().toggleSidebar()}
+        />
         <RailAction
           icon={FolderOutput}
           label="Save workspace"

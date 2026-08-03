@@ -167,9 +167,10 @@ export const useApp = create<AppState>((set, get) => ({
         addressBarOpen: data.preferences.addressBarAlwaysVisible,
       })
 
-      // Restore the last workspace, or fall through to the empty state.
-      const target = data.activeWorkspaceId ?? data.workspaces[0]?.id
-      if (target) await get().activateWorkspace(target)
+      // Restore the backend's active workspace if there is one (a reload
+      // mid-session). A fresh launch has none — the app opens on the
+      // workspace chooser and nothing loads until the user picks one.
+      if (data.activeWorkspaceId) await get().activateWorkspace(data.activeWorkspaceId)
     } catch (error) {
       set({ ready: true })
       get().reportError(error)

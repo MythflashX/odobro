@@ -189,11 +189,15 @@ load-bearing and easy to get wrong:
 
 ### Keyboard shortcuts across the boundary
 
-When a page has focus, the chrome webview receives no key events. A script
-injected into every content webview catches only the chords the shell owns and
-forwards them over IPC; everything else belongs to the site. Both paths resolve
-through the same command registry, so a binding cannot work in one context and
-not the other.
+When a page has focus, the chrome webview receives no key events. On Linux, a
+native GTK `key-press-event` handler on each content view catches the chords
+the shell owns *before* WebKit forwards the event to the page — which is what
+makes shortcuts work even on engine error pages ("Connection refused"), where
+injected scripts never run. A script injected into every content webview does
+the same job on the other platforms; when the native handler consumes a chord
+the page never sees the event, so the two paths cannot double-fire. Everything
+else belongs to the site. All paths resolve through the same command registry,
+so a binding cannot work in one context and not the other.
 
 This is why the backend enables an **application ACL** (`build.rs`): without
 it, granting IPC to remote content would expose every command to every page.
@@ -291,6 +295,15 @@ page with a centred URL bar and a shortcut to the workspace home. Such a tab
 owns no native webview at all — one is built on its first real navigation —
 which is what makes the Home button and a post-erase workspace genuinely
 weightless.
+
+## Downloads
+
+File downloads (a generated invoice PDF, a CSV export) land in `~/Downloads`
+with the server-suggested name, deduplicated with ` (n)` suffixes, and open
+immediately with the system default application — the app has no viewer of its
+own, and the point of downloading a report is to look at it. A status-bar
+notice says where the file went. Downloads work in isolated tabs too; only the
+*browsing* data is ephemeral, a file you asked for is yours to keep.
 
 ---
 

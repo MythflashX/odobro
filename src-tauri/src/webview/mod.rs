@@ -28,6 +28,7 @@
 //! switching tabs is instant and does not lose page state.
 
 mod bridge;
+pub mod error_page;
 #[cfg(target_os = "linux")]
 mod gtk_layout;
 mod history;
@@ -76,6 +77,9 @@ pub mod events {
     pub const NOTICE: &str = "wb://notice";
     /// Find-in-page match count for the active search.
     pub const FIND: &str = "wb://find";
+
+    /// A file download finished (or failed).
+    pub const DOWNLOAD: &str = "wb://download";
 }
 
 /// Content webview label for a tab.
@@ -301,6 +305,28 @@ impl WebviewHost {
                 move |_webview, title| {
                     on_title_changed(&app, &tab_id, title);
                 }
+            })
+            .on_download({
+                let app = app.clone();
+                move |_webview, event| {
+                    match event {
+                        tauri::webview::DownloadEvent::Requested { url, destination } => {
+                            // wry proposes `~/Downloads/<suggested name>` and
+                            // already dedupes with " (n)" suffixes; accepting
+                            // it is the conventional browser behaviour.
+                            tracing::info!(
+                                %url,
+                                destination = %destination.display(),
+                                "download requested"
+                            );
+                        }
+                        tauri::webview::DownloadEvent::Finished { url, path, success } => {
+                            on_download_finished(&app, url.as_str(), path, success);
+                        }
+                        _ => {}
+                    }
+                    true
+                }
             });
 
         // Profile binding — see `crate::profiles` for the platform matrix.
@@ -346,6 +372,8 @@ impl WebviewHost {
 
         platform::apply(&webview, spec.settings)?;
         platform::wire_find(&webview, spec.tab_id)?;
+        platform::wire_keys(&webview, spec.tab_id)?;
+        platform::wire_error_page(&webview)?;
 
         if (spec.settings.zoom - 1.0).abs() > f64::EPSILON {
             let _ = webview.set_zoom(spec.settings.zoom);
@@ -602,6 +630,45 @@ pub fn emit_to_chrome<R: Runtime, T: serde::Serialize + Clone>(
     payload: T,
 ) {
     emit(app, event, payload);
+}
+
+/// Outcome of a finished download, pushed to the chrome for a notice.
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DownloadStatus {
+    pub url: String,
+    pub path: Option<String>,
+    pub success: bool,
+}
+
+/// Reports a finished download and opens the file with the system default
+/// application — the reason downloads exist here at all is "generate an
+/// invoice PDF and look at it", and the app has no viewer of its own.
+fn on_download_finished<R: Runtime>(
+    app: &AppHandle<R>,
+    url: &str,
+    path: Option<std::path::PathBuf>,
+    success: bool,
+) {
+    if success {
+        if let Some(path) = &path {
+            if let Err(err) = tauri_plugin_opener::open_path(path, None::<&str>) {
+                tracing::warn!(%err, path = %path.display(), "could not open downloaded file");
+            }
+        }
+    } else {
+        tracing::warn!(%url, "download failed");
+    }
+
+    emit_to_chrome(
+        app,
+        events::DOWNLOAD,
+        DownloadStatus {
+            url: url.to_string(),
+            path: path.map(|p| p.display().to_string()),
+            success,
+        },
+    );
 }
 
 #[cfg(test)]

@@ -137,6 +137,119 @@ pub struct FindStatus {
 /// in WebKit — the result arrives by signal, never by return value — which is
 /// why the whole feature is event-shaped.
 #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
+/// Intercepts the shell's keyboard chords at the GTK level, before WebKit
+/// forwards the event to the page.
+///
+/// The injected bridge does the same job from inside the page, but injected
+/// scripts never run on WebKit error pages — a "Connection refused" page used
+/// to swallow every shortcut. The native handler works no matter what the
+/// page is doing, and when it consumes a chord the page (and therefore the
+/// bridge) never sees the event, so the two paths cannot double-fire.
+pub fn wire_keys<R: Runtime>(webview: &tauri::webview::Webview<R>, tab_id: &str) -> Result<()> {
+    #[cfg(target_os = "linux")]
+    {
+        use gtk::prelude::WidgetExt;
+        use tauri::Manager;
+
+        let app = webview.app_handle().clone();
+        let tab = tab_id.to_string();
+        webview.with_webview(move |platform| {
+            platform.inner().connect_key_press_event(move |_, event| {
+                let Some(id) = shortcut_for(event) else {
+                    return gtk::glib::Propagation::Proceed;
+                };
+                let state = app.state::<crate::state::AppState>();
+                crate::commands::browsing::dispatch_shortcut(&app, &state, &tab, id);
+                gtk::glib::Propagation::Stop
+            });
+        })?;
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (webview, tab_id);
+    }
+    Ok(())
+}
+
+/// Replaces WebKit's stock error page with the app's own (see
+/// [`crate::webview::error_page`]) whenever a load fails.
+///
+/// Two failure kinds are deliberately left alone: cancellations (the user
+/// navigated away mid-load) and policy interruptions — the latter fire every
+/// time a download starts, and painting an error page over a tab that just
+/// successfully started a download would be exactly wrong.
+pub fn wire_error_page<R: Runtime>(webview: &tauri::webview::Webview<R>) -> Result<()> {
+    #[cfg(target_os = "linux")]
+    {
+        use webkit2gtk::WebViewExt;
+
+        webview.with_webview(|platform| {
+            platform.inner().connect_load_failed(|view, _event, uri, error| {
+                if error.matches(webkit2gtk::NetworkError::Cancelled)
+                    || error.matches(webkit2gtk::PolicyError::FrameLoadInterruptedByPolicyChange)
+                {
+                    return false;
+                }
+                tracing::debug!(%uri, error = %error, "load failed, showing error page");
+                view.load_alternate_html(&crate::webview::error_page::render(uri, error.message()), uri, Some(uri));
+                true
+            });
+        })?;
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = webview;
+    }
+    Ok(())
+}
+
+/// Maps a GTK key event to a shortcut id the shell knows, mirroring the
+/// bridge's table. Returns `None` for anything the page should keep.
+#[cfg(target_os = "linux")]
+fn shortcut_for(event: &gtk::gdk::EventKey) -> Option<&'static str> {
+    use gtk::gdk::keys::constants as key;
+    use gtk::gdk::ModifierType;
+
+    let state = event.state();
+    if !state.contains(ModifierType::CONTROL_MASK) || state.contains(ModifierType::MOD1_MASK) {
+        return None;
+    }
+    let shift = state.contains(ModifierType::SHIFT_MASK);
+
+    // Ctrl+Tab arrives as `Tab`; Ctrl+Shift+Tab arrives as `ISO_Left_Tab`.
+    let keyval = event.keyval();
+    if keyval == key::Tab || keyval == key::KP_Tab || keyval == key::ISO_Left_Tab {
+        return Some(if shift { "prev-tab" } else { "next-tab" });
+    }
+
+    let ch = keyval.to_unicode()?.to_ascii_lowercase();
+    let id = match (ch, shift) {
+        ('t', false) => "new-tab",
+        ('t', true) => "restore-tab",
+        ('w', false) => "close-tab",
+        ('l', false) => "focus-address",
+        ('r', false) => "reload",
+        ('r', true) => "hard-reload",
+        ('i', true) => "toggle-devtools",
+        ('k', false) => "command-palette",
+        (',', false) => "workspace-settings",
+        ('b', false) => "toggle-sidebar",
+        ('.', false) => "toggle-debug",
+        ('f', false) => "find",
+        ('1', false) => "workspace-1",
+        ('2', false) => "workspace-2",
+        ('3', false) => "workspace-3",
+        ('4', false) => "workspace-4",
+        ('5', false) => "workspace-5",
+        ('6', false) => "workspace-6",
+        ('7', false) => "workspace-7",
+        ('8', false) => "workspace-8",
+        ('9', false) => "workspace-9",
+        _ => return None,
+    };
+    Some(id)
+}
+
 pub fn wire_find<R: Runtime>(webview: &tauri::webview::Webview<R>, tab_id: &str) -> Result<()> {
     #[cfg(target_os = "linux")]
     {

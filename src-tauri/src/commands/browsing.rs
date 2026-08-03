@@ -406,24 +406,41 @@ pub fn bridge_keydown(
     tab_id: String,
     shortcut: String,
 ) -> Result<()> {
-    if !crate::webview::is_known_shortcut(&shortcut) {
+    dispatch_shortcut(&app, &state, &tab_id, &shortcut);
+    Ok(())
+}
+
+/// Validates and forwards a shortcut caught on a content view.
+///
+/// Shared by the injected bridge (`bridge_keydown`) and the native GTK key
+/// handler in [`crate::webview::platform`]. Validation is aggressive because
+/// the bridge path is reachable from remote pages: the shortcut must be one
+/// the shell declares and the tab must exist, so a page cannot make the shell
+/// act on a tab in a different workspace.
+pub fn dispatch_shortcut<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    state: &AppState,
+    tab_id: &str,
+    shortcut: &str,
+) {
+    if !crate::webview::is_known_shortcut(shortcut) {
         tracing::debug!(%shortcut, "ignoring unknown shortcut from content");
-        return Ok(());
+        return;
     }
-    // Confirms the caller is addressing a real tab; a page cannot make the
-    // shell act on a tab in a different workspace.
-    let tab = state.tabs.get(&tab_id)?;
+    let Ok(tab) = state.tabs.get(tab_id) else {
+        tracing::debug!(%tab_id, "shortcut from a tab that no longer exists");
+        return;
+    };
 
     crate::webview::emit_to_chrome(
-        &app,
+        app,
         events::SHORTCUT,
         ShortcutEvent {
-            shortcut,
+            shortcut: shortcut.to_string(),
             tab_id: tab.id,
             workspace_id: tab.workspace_id,
         },
     );
-    Ok(())
 }
 
 /// A shortcut forwarded from content, with the context it came from.

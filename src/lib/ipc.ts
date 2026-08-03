@@ -15,6 +15,7 @@ import type {
   BackendError,
   ChromeInsets,
   Contributions,
+  DownloadStatus,
   FindStatus,
   MetricsSample,
   NewWorkspace,
@@ -204,6 +205,7 @@ export const EVENTS = {
   workspace: 'wb://workspace',
   notice: 'wb://notice',
   find: 'wb://find',
+  download: 'wb://download',
 } as const
 
 export const events = {
@@ -219,4 +221,6 @@ export const events = {
     listen<string>(EVENTS.notice, (e) => handler(e.payload)),
   onFind: (handler: (status: FindStatus) => void): Promise<UnlistenFn> =>
     listen<FindStatus>(EVENTS.find, (e) => handler(e.payload)),
+  onDownload: (handler: (status: DownloadStatus) => void): Promise<UnlistenFn> =>
+    listen<DownloadStatus>(EVENTS.download, (e) => handler(e.payload)),
 }

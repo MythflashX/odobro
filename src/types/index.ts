@@ -239,6 +239,13 @@ export interface FindStatus {
   matches: number
 }
 
+/** Outcome of a finished download, pushed as `wb://download`. */
+export interface DownloadStatus {
+  url: string
+  path: string | null
+  success: boolean
+}
+
 export interface PlatformInfo {
   os: string
   engine: string
