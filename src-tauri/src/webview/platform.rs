@@ -222,6 +222,17 @@ fn shortcut_for(event: &gtk::gdk::EventKey) -> Option<&'static str> {
         return Some(if shift { "prev-tab" } else { "next-tab" });
     }
 
+    // Keypad zoom keys have their own keyvals that `to_unicode` may not map.
+    if keyval == key::KP_Add {
+        return Some("zoom-in");
+    }
+    if keyval == key::KP_Subtract {
+        return Some("zoom-out");
+    }
+    if keyval == key::KP_0 || keyval == key::KP_Insert {
+        return Some("zoom-reset");
+    }
+
     let ch = keyval.to_unicode()?.to_ascii_lowercase();
     let id = match (ch, shift) {
         ('t', false) => "new-tab",
@@ -245,6 +256,13 @@ fn shortcut_for(event: &gtk::gdk::EventKey) -> Option<&'static str> {
         ('7', false) => "workspace-7",
         ('8', false) => "workspace-8",
         ('9', false) => "workspace-9",
+        // `+` is Shift+`=` on most layouts, so both spellings zoom in; `0`
+        // resets. Consuming these keeps browser-standard zoom chords from
+        // leaking into the page as bare keydowns.
+        ('+', _) => "zoom-in",
+        ('=', false) => "zoom-in",
+        ('-', false) => "zoom-out",
+        ('0', false) => "zoom-reset",
         _ => return None,
     };
     Some(id)

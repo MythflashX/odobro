@@ -31,6 +31,8 @@ import {
   TextSearch,
   Trash2,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react'
 
 import { useApp, activeTab, activeWorkspace } from './store'
@@ -81,6 +83,48 @@ export function readContext(): CommandContext {
 
 const requireTab = (ctx: CommandContext) => ctx.hasActiveTab
 const requireWorkspace = (ctx: CommandContext) => ctx.hasWorkspace
+
+/**
+ * Per-tab zoom, stepped through the ladder Chrome uses. The webview owns the
+ * real value; this map only remembers where stepping left off, so a
+ * workspace-settings zoom change can make it stale — the next step simply
+ * re-anchors from here rather than from the settings value.
+ */
+const ZOOM_LADDER = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5]
+const tabZoom = new Map<string, number>()
+
+function stepZoom(direction: 1 | -1 | 0) {
+  const state = useApp.getState()
+  const tab = activeTab(state)
+  // The start page has no webview behind it, so there is nothing to zoom.
+  if (!tab || tab.url === 'about:blank') return
+  const base = activeWorkspace(state)?.settings.zoom ?? 1
+  const current = tabZoom.get(tab.id) ?? base
+
+  let next = base
+  if (direction === 1) {
+    next = ZOOM_LADDER.find((z) => z > current + 0.001) ?? ZOOM_LADDER[ZOOM_LADDER.length - 1]!
+  } else if (direction === -1) {
+    next = [...ZOOM_LADDER].reverse().find((z) => z < current - 0.001) ?? ZOOM_LADDER[0]!
+  }
+
+  tabZoom.set(tab.id, next)
+  void ipc.webview.setZoom(tab.id, next).catch(() => {})
+  state.notify('info', `Zoom ${Math.round(next * 100)}%`)
+}
+
+/** Navigates the active tab with its debug flag toggled — see `toggleDebugUrl`. */
+function toggleDebug(mode: '1' | 'assets') {
+  const state = useApp.getState()
+  const tab = activeTab(state)
+  if (!tab) return
+  const url = toggleDebugUrl(tab.url, mode)
+  if (!url) {
+    state.notify('info', 'Debug mode needs an http(s) page')
+    return
+  }
+  return state.navigate(url)
+}
 
 /** Commands built into the shell. */
 export const CORE_COMMANDS: Command[] = [
@@ -238,22 +282,47 @@ export const CORE_COMMANDS: Command[] = [
   },
   {
     id: 'core.toggleDebug',
-    title: 'Toggle Debug Mode (assets)',
+    title: 'Toggle Debug Mode',
     category: 'View',
     accelerator: 'Ctrl+.',
     icon: Bug,
     enabled: requireTab,
-    run: () => {
-      const state = useApp.getState()
-      const tab = activeTab(state)
-      if (!tab) return
-      const url = toggleDebugUrl(tab.url)
-      if (!url) {
-        state.notify('info', 'Debug mode needs an http(s) page')
-        return
-      }
-      return state.navigate(url)
-    },
+    run: () => toggleDebug('1'),
+  },
+  {
+    id: 'core.toggleDebugAssets',
+    title: 'Toggle Debug Mode (assets)',
+    category: 'View',
+    icon: Bug,
+    enabled: requireTab,
+    run: () => toggleDebug('assets'),
+  },
+  {
+    id: 'view.zoomIn',
+    title: 'Zoom In',
+    category: 'View',
+    accelerator: 'Ctrl+=',
+    icon: ZoomIn,
+    enabled: requireTab,
+    run: () => stepZoom(1),
+  },
+  {
+    id: 'view.zoomOut',
+    title: 'Zoom Out',
+    category: 'View',
+    accelerator: 'Ctrl+-',
+    icon: ZoomOut,
+    enabled: requireTab,
+    run: () => stepZoom(-1),
+  },
+  {
+    id: 'view.zoomReset',
+    title: 'Reset Zoom',
+    category: 'View',
+    accelerator: 'Ctrl+0',
+    icon: RotateCcw,
+    enabled: requireTab,
+    run: () => stepZoom(0),
   },
   {
     id: 'core.toggleSidebar',

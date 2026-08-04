@@ -354,7 +354,9 @@ figure is observable rather than claimed.
 | `Ctrl+Shift+T` | Reopen closed tab |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
 | `Ctrl+L` | Focus address bar |
+| `Alt+Enter` / `Alt+Tab` (in address bar) | Open the typed URL in a new tab — with `Ctrl+L`'s preselected URL this duplicates the page |
 | `Ctrl+R` / `Ctrl+Shift+R` | Reload / hard reload |
+| `Ctrl+=` (or `Ctrl++`) / `Ctrl+-` / `Ctrl+0` | Zoom in / out / reset — per tab, stepped through Chrome's zoom ladder |
 | `Ctrl+F` | Find in page (WebKitGTK's own highlighter; Linux for now) |
 | `f` / `F` | Vim keys: label every clickable element; type a label to click it (`F` opens links in a new tab) |
 | `j` / `k` | Vim keys: scroll down / up |
@@ -372,7 +374,7 @@ textarea, select or rich-text field has focus. Scrolling follows the
 page's real scroller (Odoo scrolls an inner container, not the document).
 The whole layer can be turned off per workspace in Settings → Vim keys.
 | `Ctrl+Shift+I` | Toggle DevTools |
-| `Ctrl+.` | Toggle debug mode — reloads with `?debug=assets` / `?debug=0` (Odoo convention) |
+| `Ctrl+.` | Toggle debug mode — reloads with `?debug=1` / `?debug=0` (Odoo convention). The toolbar bug icon does the same on click; double-clicking it toggles `?debug=assets` instead |
 | `Ctrl+K` | Command palette |
 | `Ctrl+1`…`Ctrl+9` | Switch workspace |
 | `Ctrl+Shift+N` | New workspace |

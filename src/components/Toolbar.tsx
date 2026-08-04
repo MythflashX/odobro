@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -33,6 +34,24 @@ export function Toolbar() {
   const findOpen = useApp((s) => s.findOpen)
   const ctx = readContext()
   const debugMode = tab ? debugModeOf(tab.url) : null
+
+  // Single click toggles plain debug, double-click means assets — so the
+  // single-click action waits one double-click interval before firing.
+  const debugClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  function clickDebug() {
+    if (debugClickTimer.current) clearTimeout(debugClickTimer.current)
+    debugClickTimer.current = setTimeout(() => {
+      debugClickTimer.current = null
+      runCommand('core.toggleDebug')
+    }, 250)
+  }
+  function doubleClickDebug() {
+    if (debugClickTimer.current) {
+      clearTimeout(debugClickTimer.current)
+      debugClickTimer.current = null
+    }
+    runCommand('core.toggleDebugAssets')
+  }
 
   return (
     <div
@@ -103,13 +122,14 @@ export function Toolbar() {
         label={debugMode ? `Debug mode: ${debugMode}` : 'Debug mode'}
         hint={
           debugMode
-            ? 'On — click to turn off (navigates with ?debug=0)'
-            : 'Reloads the page with ?debug=assets (Odoo debug with assets)'
+            ? 'On — click to turn off (navigates with ?debug=0), double-click for ?debug=assets'
+            : 'Click for ?debug=1 — double-click for ?debug=assets'
         }
         accelerator="Ctrl+."
         active={Boolean(debugMode)}
         disabled={!tab}
-        onClick={() => runCommand('core.toggleDebug')}
+        onClick={clickDebug}
+        onDoubleClick={doubleClickDebug}
       />
       <ToolbarButton
         icon={Eraser}
@@ -164,6 +184,7 @@ interface ToolbarButtonProps {
   active?: boolean
   disabled?: boolean
   onClick: () => void
+  onDoubleClick?: () => void
 }
 
 function ToolbarButton({
@@ -174,6 +195,7 @@ function ToolbarButton({
   active,
   disabled,
   onClick,
+  onDoubleClick,
 }: ToolbarButtonProps) {
   return (
     <Tooltip>
@@ -181,6 +203,7 @@ function ToolbarButton({
         <button
           type="button"
           onClick={onClick}
+          onDoubleClick={onDoubleClick}
           disabled={disabled}
           aria-label={label}
           aria-pressed={active}

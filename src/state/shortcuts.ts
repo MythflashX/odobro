@@ -34,6 +34,9 @@ const BRIDGE_TO_COMMAND: Record<string, string> = {
   'toggle-sidebar': 'core.toggleSidebar',
   'toggle-debug': 'core.toggleDebug',
   find: 'core.find',
+  'zoom-in': 'view.zoomIn',
+  'zoom-out': 'view.zoomOut',
+  'zoom-reset': 'view.zoomReset',
 }
 
 /** Normalizes an accelerator into a comparable key. */

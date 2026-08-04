@@ -99,7 +99,14 @@ const BRIDGE_SRC: &str = r#"
     { id: 'workspace-settings', code: 'Comma', mod: true, shift: false },
     { id: 'toggle-sidebar', code: 'KeyB', mod: true,  shift: false },
     { id: 'toggle-debug',   code: 'Period', mod: true, shift: false },
-    { id: 'find',           code: 'KeyF', mod: true,  shift: false }
+    { id: 'find',           code: 'KeyF', mod: true,  shift: false },
+    { id: 'zoom-in',        code: 'Equal', mod: true,  shift: false },
+    { id: 'zoom-in',        code: 'Equal', mod: true,  shift: true  },
+    { id: 'zoom-in',        code: 'NumpadAdd', mod: true, shift: false },
+    { id: 'zoom-out',       code: 'Minus', mod: true,  shift: false },
+    { id: 'zoom-out',       code: 'NumpadSubtract', mod: true, shift: false },
+    { id: 'zoom-reset',     code: 'Digit0', mod: true, shift: false },
+    { id: 'zoom-reset',     code: 'Numpad0', mod: true, shift: false }
   ];
 
   // Digits 1-9 switch workspaces.
@@ -497,6 +504,9 @@ pub const KNOWN_SHORTCUTS: &[&str] = &[
     "toggle-sidebar",
     "toggle-debug",
     "find",
+    "zoom-in",
+    "zoom-out",
+    "zoom-reset",
     "workspace-1",
     "workspace-2",
     "workspace-3",

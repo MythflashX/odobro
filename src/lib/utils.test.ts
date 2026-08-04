@@ -93,8 +93,12 @@ describe('debugModeOf', () => {
 })
 
 describe('toggleDebugUrl', () => {
-  it('turns debug on with assets', () => {
-    expect(toggleDebugUrl('http://localhost:9099/odoo')).toBe(
+  it('turns plain debug on by default', () => {
+    expect(toggleDebugUrl('http://localhost:9099/odoo')).toBe('http://localhost:9099/odoo?debug=1')
+  })
+
+  it('turns debug-with-assets on when asked', () => {
+    expect(toggleDebugUrl('http://localhost:9099/odoo', 'assets')).toBe(
       'http://localhost:9099/odoo?debug=assets',
     )
   })
@@ -108,15 +112,24 @@ describe('toggleDebugUrl', () => {
     )
   })
 
+  it('upgrades plain debug to assets in place, and only a repeat turns it off', () => {
+    expect(toggleDebugUrl('http://localhost:9099/odoo?debug=1', 'assets')).toBe(
+      'http://localhost:9099/odoo?debug=assets',
+    )
+    expect(toggleDebugUrl('http://localhost:9099/odoo?debug=assets', 'assets')).toBe(
+      'http://localhost:9099/odoo?debug=0',
+    )
+  })
+
   it('re-enables from an explicit zero', () => {
     expect(toggleDebugUrl('http://localhost:9099/odoo?debug=0')).toBe(
-      'http://localhost:9099/odoo?debug=assets',
+      'http://localhost:9099/odoo?debug=1',
     )
   })
 
   it('preserves the rest of the url — path, other params, fragment', () => {
     expect(toggleDebugUrl('http://localhost:9099/web?foo=bar#action=42&model=res.partner')).toBe(
-      'http://localhost:9099/web?foo=bar&debug=assets#action=42&model=res.partner',
+      'http://localhost:9099/web?foo=bar&debug=1#action=42&model=res.partner',
     )
   })
 

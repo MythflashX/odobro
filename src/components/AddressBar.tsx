@@ -19,6 +19,7 @@ export function AddressBar() {
   const alwaysVisible = useApp((s) => s.preferences.addressBarAlwaysVisible)
   const setOpen = useApp((s) => s.setAddressBarOpen)
   const navigate = useApp((s) => s.navigate)
+  const openTab = useApp((s) => s.openTab)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState('')
@@ -38,13 +39,15 @@ export function AddressBar() {
     return () => cancelAnimationFrame(raf)
   }, [open, tab?.url])
 
-  function commit() {
+  function commit(inNewTab = false) {
     const value = draft.trim()
     if (!value) {
       setOpen(false)
       return
     }
-    void navigate(value)
+    // Alt sends the URL to a fresh tab instead of the current one — with the
+    // draft preselected by Ctrl+L, Alt+Enter/Alt+Tab duplicates the page.
+    void (inNewTab ? openTab(value) : navigate(value))
     if (!alwaysVisible) setOpen(false)
   }
 
@@ -97,7 +100,10 @@ export function AddressBar() {
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
             event.preventDefault()
-            commit()
+            commit(event.altKey)
+          } else if (event.key === 'Tab' && event.altKey) {
+            event.preventDefault()
+            commit(true)
           } else if (event.key === 'Escape') {
             event.preventDefault()
             setOpen(false)

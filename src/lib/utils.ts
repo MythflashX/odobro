@@ -90,7 +90,12 @@ export function debugModeOf(url: string): string | null {
 }
 
 /**
- * Toggles debug mode in a URL: off → `?debug=assets`, on → `?debug=0`.
+ * Toggles debug mode in a URL. `mode` is what "on" means: `1` for plain
+ * debug, `assets` for debug with assets.
+ *
+ * A plain toggle treats any active debug flavour as on (so it always turns
+ * debug off), while requesting `assets` from plain debug upgrades in place —
+ * only a second `assets` request turns it off.
  *
  * Turning off sets an explicit `debug=0` rather than dropping the parameter,
  * because Odoo persists debug mode in the server session — only an explicit
@@ -99,11 +104,13 @@ export function debugModeOf(url: string): string | null {
  *
  * Returns `null` for URLs where the toggle is meaningless (`about:blank`).
  */
-export function toggleDebugUrl(url: string): string | null {
+export function toggleDebugUrl(url: string, mode: '1' | 'assets' = '1'): string | null {
   try {
     const parsed = new URL(url)
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
-    parsed.searchParams.set('debug', debugModeOf(url) ? '0' : 'assets')
+    const current = debugModeOf(url)
+    const turnOff = current !== null && (mode === '1' || current === mode)
+    parsed.searchParams.set('debug', turnOff ? '0' : mode)
     return parsed.toString()
   } catch {
     return null
