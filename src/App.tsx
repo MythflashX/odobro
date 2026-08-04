@@ -68,13 +68,14 @@ export default function App() {
   }, [applySnapshot])
 
   useEffect(() => {
-    // Downloads land in ~/Downloads and open with the system viewer; the
-    // notice is so the user knows where the file went.
+    // Downloads land in ~/Downloads; PDFs additionally open in a tab of their
+    // own. The notice is so the user knows where the file went.
     const pending = ipc.events.onDownload((status) => {
       const name = status.path?.split('/').pop() ?? status.url
       const notify = useApp.getState().notify
-      if (status.success) notify('success', `Downloaded ${name} — opening`)
-      else notify('error', `Download failed: ${name}`)
+      if (!status.success) notify('error', `Download failed: ${name}`)
+      else if (status.openedInTab) notify('success', `Downloaded ${name} — opened in a new tab`)
+      else notify('success', `Downloaded ${name} to ${status.path ?? 'the download folder'}`)
     })
     return () => {
       void pending.then((unlisten) => unlisten())

@@ -58,6 +58,15 @@ pub struct WorkspaceSettings {
     /// `d`/`u`/`gg`/`G` scrolling. Off when a site needs those letters itself.
     #[serde(default = "default_true")]
     pub vim_keys: bool,
+    /// Database to pin for multi-db servers (Odoo's `?db=` convention).
+    ///
+    /// Tabs here are cookieless by design, and a multi-db Odoo with a filter
+    /// answers a bare URL with the database selector (or a 500 on `/web/
+    /// login`). When set, navigations that target the workspace's own host
+    /// get `db=<name>` appended so every fresh tab lands on the right
+    /// database. `None` (or blank) pins nothing.
+    #[serde(default)]
+    pub database: Option<String>,
 }
 
 /// serde's `default` on the container gives `bool::default()` (false); this
@@ -100,6 +109,7 @@ impl Default for WorkspaceSettings {
             zoom: 1.0,
             devtools: true,
             vim_keys: true,
+            database: None,
         }
     }
 }

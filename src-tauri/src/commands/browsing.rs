@@ -25,9 +25,20 @@ pub fn tab_open(
     workspace_id: String,
     url: Option<String>,
 ) -> Result<TabsSnapshot> {
-    let workspace = repo::get(&state.db, &workspace_id)?;
+    open_tab(&app, &state, &workspace_id, url)
+}
+
+/// Body of [`tab_open`], generic over the runtime so backend paths that only
+/// hold an `AppHandle<R>` (the download handler opening a PDF) can use it too.
+pub(crate) fn open_tab<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    state: &AppState,
+    workspace_id: &str,
+    url: Option<String>,
+) -> Result<TabsSnapshot> {
+    let workspace = repo::get(&state.db, workspace_id)?;
     let target = match url {
-        Some(raw) => repo::normalize_url(&raw)?,
+        Some(raw) => repo::pin_database(&repo::normalize_url(&raw)?, &workspace),
         None => {
             let prefs = crate::settings::get(&state.db)?;
             // A new tab is a blank start page unless an explicit global
@@ -41,13 +52,13 @@ pub fn tab_open(
         }
     };
 
-    let (tab, snapshot) = state.tabs.open(&workspace_id, target.clone())?;
+    let (tab, snapshot) = state.tabs.open(workspace_id, target.clone())?;
     let profile = state
         .profiles
         .ensure(&workspace.profile_id, workspace.settings.is_ephemeral())?;
 
     state.webviews.attach(
-        &app,
+        app,
         ContentSpec {
             tab_id: &tab.id,
             url: &target,
@@ -59,9 +70,9 @@ pub fn tab_open(
     )?;
 
     let ids: Vec<String> = snapshot.tabs.iter().map(|t| t.id.clone()).collect();
-    state.webviews.focus(&app, &ids, Some(&tab.id))?;
+    state.webviews.focus(app, &ids, Some(&tab.id))?;
 
-    push_tabs(&app, &snapshot);
+    push_tabs(app, &snapshot);
     Ok(snapshot)
 }
 
@@ -193,7 +204,9 @@ pub fn tab_navigate(
     tab_id: String,
     url: String,
 ) -> Result<TabsSnapshot> {
-    let target = repo::normalize_url(&url)?;
+    let tab = state.tabs.get(&tab_id)?;
+    let workspace = repo::get(&state.db, &tab.workspace_id)?;
+    let target = repo::pin_database(&repo::normalize_url(&url)?, &workspace);
     navigate_tab(&app, &state, &tab_id, target)
 }
 

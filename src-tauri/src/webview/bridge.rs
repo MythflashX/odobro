@@ -358,13 +358,15 @@ const BRIDGE_SRC: &str = r#"
       // Esc returns to normal mode and, vim-style, leaves whatever field had
       // focus — otherwise "normal mode" while a search box keeps focus still
       // types letters into the box and feels broken. Plain Esc is NOT
-      // consumed (Odoo closes dialogs with it); Ctrl+Esc IS consumed, as the
-      // guaranteed escape hatch when a page fights over plain Esc.
-      if (e.key === 'Escape' && !e.altKey && !e.metaKey) {
+      // consumed (Odoo closes dialogs with it); Ctrl+N and Ctrl+Esc ARE
+      // consumed, as guaranteed escape hatches when a page fights over Esc.
+      var forcedNormal = e.ctrlKey && !e.altKey && !e.metaKey &&
+        (e.key === 'n' || e.key === 'N' || e.key === 'Escape');
+      if (forcedNormal || (e.key === 'Escape' && !e.altKey && !e.metaKey)) {
         setInsert(false);
         var ae = document.activeElement;
         if (ae && isEditable(ae) && ae.blur) ae.blur();
-        if (e.ctrlKey) {
+        if (forcedNormal) {
           e.preventDefault();
           e.stopImmediatePropagation();
         }

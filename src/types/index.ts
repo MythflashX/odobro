@@ -22,6 +22,9 @@ export interface WorkspaceSettings {
   devtools: boolean
   /** Vimium-style keys in pages: f/F link hints, j/k/d/u/gg/G scrolling. */
   vimKeys: boolean
+  /** Multi-db servers (Odoo): appended as `?db=` to URLs on this workspace's
+   *  host, so cookieless tabs land on the right database. */
+  database: string | null
 }
 
 export interface Workspace {
@@ -246,6 +249,8 @@ export interface DownloadStatus {
   url: string
   path: string | null
   success: boolean
+  /** True when the file was a PDF and got a tab of its own. */
+  openedInTab: boolean
 }
 
 export interface PlatformInfo {

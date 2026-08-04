@@ -351,6 +351,6 @@ pub(crate) fn workspace_for_tab(state: &AppState, tab_id: &str) -> Result<Worksp
 }
 
 /// Emits the current tab snapshot for a workspace.
-pub(crate) fn push_tabs(app: &AppHandle, snapshot: &TabsSnapshot) {
+pub(crate) fn push_tabs<R: tauri::Runtime>(app: &AppHandle<R>, snapshot: &TabsSnapshot) {
     crate::webview::emit_to_chrome(app, events::TABS, snapshot.clone());
 }

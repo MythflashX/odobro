@@ -267,6 +267,18 @@ export function WorkspaceSettingsDialog() {
           </Field>
 
           <Field
+            label="Database"
+            hint="For multi-database Odoo servers: appended as ?db= to URLs on this workspace's host, so fresh incognito tabs land on your database instead of the database selector. Leave blank for single-db servers."
+          >
+            <Input
+              value={draft.settings.database ?? ''}
+              onChange={(e) => patchSettings({ database: e.target.value || null })}
+              placeholder="e.g. mycompany-live"
+              className="w-64 font-mono text-micro"
+            />
+          </Field>
+
+          <Field
             label="User agent"
             hint="Leave blank for the platform default. Changing this rebuilds the workspace's webviews."
           >

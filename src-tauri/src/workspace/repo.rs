@@ -96,6 +96,41 @@ pub fn normalize_url(input: &str) -> Result<String> {
     }
 }
 
+/// Appends the workspace's pinned database to a URL, Odoo-style (`?db=`).
+///
+/// Only fires when a database is pinned, the URL is http(s), it targets the
+/// workspace's own host and port, and no `db` parameter is present already —
+/// so browsing another instance from the same workspace, or a URL that pins
+/// its own database, is left alone. Anything unparseable passes through
+/// untouched; this is a convenience, never a gate.
+pub fn pin_database(url: &str, workspace: &crate::workspace::model::Workspace) -> String {
+    let Some(db) = workspace
+        .settings
+        .database
+        .as_deref()
+        .map(str::trim)
+        .filter(|db| !db.is_empty())
+    else {
+        return url.to_string();
+    };
+
+    let (Ok(mut parsed), Ok(base)) = (url::Url::parse(url), url::Url::parse(&workspace.base_url))
+    else {
+        return url.to_string();
+    };
+
+    let same_host = parsed.scheme().starts_with("http")
+        && parsed.host_str().is_some()
+        && parsed.host_str() == base.host_str()
+        && parsed.port_or_known_default() == base.port_or_known_default();
+    let already_pinned = parsed.query_pairs().any(|(key, _)| key == "db");
+
+    if same_host && !already_pinned {
+        parsed.query_pairs_mut().append_pair("db", db);
+    }
+    parsed.to_string()
+}
+
 /// Picks the scheme to assume for a URL typed without one.
 ///
 /// `https` for the public web, but `http` for anything that resolves to this
@@ -349,6 +384,51 @@ mod tests {
             base_url: Some("example.com".into()),
             settings: None,
         }
+    }
+
+    #[test]
+    fn pin_database_appends_only_on_the_workspace_host() {
+        let db = db();
+        let mut ws = create(
+            &db,
+            NewWorkspace {
+                name: "Odoo".into(),
+                icon: None,
+                accent: None,
+                base_url: Some("http://localhost:9018".into()),
+                settings: None,
+            },
+        )
+        .unwrap();
+        ws.settings.database = Some("pti-live-4-7-26".into());
+
+        assert_eq!(
+            pin_database("http://localhost:9018/odoo", &ws),
+            "http://localhost:9018/odoo?db=pti-live-4-7-26"
+        );
+        // Another instance browsed from the same workspace is left alone.
+        assert_eq!(
+            pin_database("http://localhost:9099/odoo", &ws),
+            "http://localhost:9099/odoo"
+        );
+        // An explicit db in the URL always wins.
+        assert_eq!(
+            pin_database("http://localhost:9018/odoo?db=other", &ws),
+            "http://localhost:9018/odoo?db=other"
+        );
+        // Non-web URLs pass through untouched.
+        assert_eq!(pin_database("about:blank", &ws), "about:blank");
+
+        ws.settings.database = Some("   ".into());
+        assert_eq!(
+            pin_database("http://localhost:9018/odoo", &ws),
+            "http://localhost:9018/odoo"
+        );
+        ws.settings.database = None;
+        assert_eq!(
+            pin_database("http://localhost:9018/odoo", &ws),
+            "http://localhost:9018/odoo"
+        );
     }
 
     #[test]

@@ -42,8 +42,10 @@ export function WorkspaceRail() {
       data-region="rail"
       aria-label="Workspaces"
       className={cn(
+        // No width transition, deliberately: the pages beside the rail are
+        // native views repositioned over IPC, so they can only chase a CSS
+        // tween in laggy steps. Snapping keeps chrome and page in one frame.
         'wb-divider-r flex h-full shrink-0 flex-col bg-surface',
-        'transition-[width] duration-[160ms] ease-[cubic-bezier(0.2,0,0.13,1)]',
         expanded ? 'w-52' : 'w-13',
       )}
       style={{ width: expanded ? 'var(--wb-rail-width-expanded)' : 'var(--wb-rail-width)' }}

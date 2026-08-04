@@ -308,6 +308,7 @@ impl WebviewHost {
             })
             .on_download({
                 let app = app.clone();
+                let tab_id = tab_id.clone();
                 move |_webview, event| {
                     match event {
                         tauri::webview::DownloadEvent::Requested { url, destination } => {
@@ -321,7 +322,7 @@ impl WebviewHost {
                             );
                         }
                         tauri::webview::DownloadEvent::Finished { url, path, success } => {
-                            on_download_finished(&app, url.as_str(), path, success);
+                            on_download_finished(&app, &tab_id, url.as_str(), path, success);
                         }
                         _ => {}
                     }
@@ -639,21 +640,29 @@ pub struct DownloadStatus {
     pub url: String,
     pub path: Option<String>,
     pub success: bool,
+    pub opened_in_tab: bool,
 }
 
-/// Reports a finished download and opens the file with the system default
-/// application — the reason downloads exist here at all is "generate an
-/// invoice PDF and look at it", and the app has no viewer of its own.
+/// Reports a finished download. PDFs open in a new tab of the originating
+/// workspace — WebKitGTK ships a PDF.js viewer, and "generate an invoice PDF
+/// and look at it" is the whole reason downloads exist here. Everything else
+/// just lands in the download folder: handing files to the OS opener meant
+/// whatever browser owns the mime type popped up over this one.
 fn on_download_finished<R: Runtime>(
     app: &AppHandle<R>,
+    tab_id: &str,
     url: &str,
     path: Option<std::path::PathBuf>,
     success: bool,
 ) {
+    let mut opened_in_tab = false;
     if success {
         if let Some(path) = &path {
-            if let Err(err) = tauri_plugin_opener::open_path(path, None::<&str>) {
-                tracing::warn!(%err, path = %path.display(), "could not open downloaded file");
+            let is_pdf = path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"));
+            if is_pdf {
+                opened_in_tab = open_pdf_in_tab(app, tab_id, path);
             }
         }
     } else {
@@ -667,8 +676,34 @@ fn on_download_finished<R: Runtime>(
             url: url.to_string(),
             path: path.map(|p| p.display().to_string()),
             success,
+            opened_in_tab,
         },
     );
+}
+
+/// Opens a downloaded PDF in a new tab of the workspace it came from.
+fn open_pdf_in_tab<R: Runtime>(app: &AppHandle<R>, tab_id: &str, path: &std::path::Path) -> bool {
+    let Ok(file_url) = url::Url::from_file_path(path) else {
+        tracing::warn!(path = %path.display(), "downloaded pdf path is not absolute");
+        return false;
+    };
+    let state = app.state::<crate::state::AppState>();
+    let Ok(tab) = state.tabs.get(tab_id) else {
+        tracing::warn!(tab_id, "download finished for a tab that no longer exists");
+        return false;
+    };
+    match crate::commands::browsing::open_tab(
+        app,
+        &state,
+        &tab.workspace_id,
+        Some(file_url.to_string()),
+    ) {
+        Ok(_) => true,
+        Err(err) => {
+            tracing::warn!(%err, path = %path.display(), "could not open pdf in a tab");
+            false
+        }
+    }
 }
 
 #[cfg(test)]

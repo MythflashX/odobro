@@ -221,6 +221,14 @@ A session save (`Ctrl+Shift+S`) captures URLs, titles and scroll — you pick
 which tabs — and never cookies or logins, so reopening a saved session starts
 clean by design.
 
+Cookieless tabs have one consequence on **multi-database** Odoo servers: with
+no session cookie and no `?db=` in the URL, Odoo answers with the database
+selector (or a create-database form when a `dbfilter` hides everything).
+Set **Settings → Database** to the database name and every navigation on the
+workspace's own host gets `?db=<name>` appended automatically — fresh tabs
+land on your database and go straight to its login page. URLs that already
+carry a `db`, and other hosts browsed from the same workspace, are left alone.
+
 **All browsing data is deleted when the app closes.** Profile directories are
 wiped on exit and again at startup (which covers crashes), so nothing a page
 stored ever survives into the next run. What *does* survive is configuration:
@@ -299,11 +307,13 @@ weightless.
 ## Downloads
 
 File downloads (a generated invoice PDF, a CSV export) land in `~/Downloads`
-with the server-suggested name, deduplicated with ` (n)` suffixes, and open
-immediately with the system default application — the app has no viewer of its
-own, and the point of downloading a report is to look at it. A status-bar
-notice says where the file went. Downloads work in isolated tabs too; only the
-*browsing* data is ephemeral, a file you asked for is yours to keep.
+with the server-suggested name, deduplicated with ` (n)` suffixes. **PDFs open
+in a new tab** of the same workspace — WebKitGTK ships a built-in PDF.js
+viewer, and the point of printing a report is to look at it. Everything else
+just stays in the download folder: nothing is handed to the OS opener, so no
+other browser ever pops up over this one. A status-bar notice says where the
+file went. Downloads work in isolated tabs too; only the *browsing* data is
+ephemeral, a file you asked for is yours to keep.
 
 ---
 
@@ -362,14 +372,14 @@ figure is observable rather than claimed.
 | `j` / `k` | Vim keys: scroll down / up |
 | `d` / `u` | Vim keys: scroll half a page down / up |
 | `gg` / `G` | Vim keys: jump to top / bottom |
-| `i` / `Esc` | Vim keys: insert mode (page owns every key) / back to normal mode |
+| `i` / `Esc` (or `Ctrl+N`) | Vim keys: insert mode (page owns every key) / back to normal mode |
 
 Vim keys are modal, like vim itself: `i` enters insert mode — every key
 belongs to the page until `Esc` returns to normal mode, and a small badge
 shows the mode. `Esc` also blurs a focused field (vim-style) but is never
 swallowed, so pages that use it (Odoo closes dialogs with it) keep working;
-`Ctrl+Esc` is the guaranteed escape hatch — it forces normal mode and the
-page never sees it. Regardless of mode, keys never fire while an input,
+`Ctrl+N` (or `Ctrl+Esc`) is the guaranteed escape hatch — it forces normal
+mode and the page never sees it. Regardless of mode, keys never fire while an input,
 textarea, select or rich-text field has focus. Scrolling follows the
 page's real scroller (Odoo scrolls an inner container, not the document).
 The whole layer can be turned off per workspace in Settings → Vim keys.
