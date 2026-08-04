@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Lock, Search, ShieldAlert } from 'lucide-react'
 
+import * as ipc from '@/lib/ipc'
 import { cn, splitUrl } from '@/lib/utils'
 import { useApp, activeTab } from '@/state/store'
 
@@ -25,6 +26,9 @@ export function AddressBar() {
   useEffect(() => {
     if (!open) return
     setDraft(tab?.url && tab.url !== 'about:blank' ? tab.url : '')
+    // Ctrl+L from a page leaves native focus on the content webview; the
+    // chrome must take it before DOM focus means anything.
+    void ipc.webview.focusChrome().catch(() => {})
     // Focus after the input has mounted; selecting the whole value is what
     // makes Ctrl+L → type → Enter work without a manual select-all.
     const raf = requestAnimationFrame(() => {

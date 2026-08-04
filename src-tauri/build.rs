@@ -75,6 +75,7 @@ const COMMANDS: &[&str] = &[
     "plugin_contributions",
     "plugin_set_enabled",
     // bridge — the only two commands reachable from remote content
+    "webview_focus_chrome",
     "bridge_keydown",
     "bridge_page_state",
     "bridge_open_url",

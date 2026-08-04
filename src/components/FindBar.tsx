@@ -27,6 +27,15 @@ export function FindBar() {
   // The start page has no webview, so there is nothing to search.
   const tabId = tab && tab.url !== 'about:blank' ? tab.id : null
 
+  // Ctrl+F usually arrives while a content webview holds native focus; DOM
+  // autoFocus alone cannot pull keys away from a sibling native view. Take
+  // native focus for the chrome first, then re-assert focus on the input.
+  useEffect(() => {
+    void ipc.webview.focusChrome().catch(() => {})
+    const raf = requestAnimationFrame(() => inputRef.current?.focus())
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
   // Live search, debounced a beat so half-typed words don't churn the engine.
   useEffect(() => {
     if (!tabId) return

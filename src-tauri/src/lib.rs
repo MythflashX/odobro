@@ -117,6 +117,7 @@ pub fn run() {
             commands::browsing::webview_set_content_visible,
             commands::browsing::webview_toggle_devtools,
             commands::browsing::webview_set_zoom,
+            commands::browsing::webview_focus_chrome,
             // content bridge
             commands::browsing::bridge_keydown,
             commands::browsing::bridge_page_state,

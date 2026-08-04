@@ -392,6 +392,21 @@ pub fn webview_set_zoom(
     state.webviews.set_zoom(&app, &tab_id, zoom)
 }
 
+/// Gives the chrome webview native keyboard focus.
+///
+/// Chrome inputs (find bar, address bar) live in a native *sibling* view of
+/// the focused content webview. React's `autoFocus` moves DOM focus inside
+/// the chrome document, but the OS keeps delivering keys to the content view
+/// until the chrome view itself takes focus — without this, Ctrl+F opened a
+/// search box that typed into the page.
+#[tauri::command]
+pub fn webview_focus_chrome(app: AppHandle) -> Result<()> {
+    if let Some(chrome) = app.get_webview(crate::webview::CHROME_WEBVIEW) {
+        chrome.set_focus()?;
+    }
+    Ok(())
+}
+
 /* ---------------------------------------------------------------- bridge -- */
 
 /// Forwards a shortcut typed while a content webview had focus.

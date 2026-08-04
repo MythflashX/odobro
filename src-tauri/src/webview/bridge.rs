@@ -337,9 +337,8 @@ const BRIDGE_SRC: &str = r#"
     }
 
     window.addEventListener('keydown', function (e) {
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
-
       if (overlay) {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         if (e.key === 'Escape') return exitHints();
@@ -349,10 +348,23 @@ const BRIDGE_SRC: &str = r#"
         return;
       }
 
-      // Esc always returns to normal mode. It is deliberately NOT consumed:
-      // pages use Esc themselves (Odoo closes dialogs with it) and the mode
-      // switch must not break that.
-      if (e.key === 'Escape') { setInsert(false); return; }
+      // Esc returns to normal mode and, vim-style, leaves whatever field had
+      // focus — otherwise "normal mode" while a search box keeps focus still
+      // types letters into the box and feels broken. Plain Esc is NOT
+      // consumed (Odoo closes dialogs with it); Ctrl+Esc IS consumed, as the
+      // guaranteed escape hatch when a page fights over plain Esc.
+      if (e.key === 'Escape' && !e.altKey && !e.metaKey) {
+        setInsert(false);
+        var ae = document.activeElement;
+        if (ae && isEditable(ae) && ae.blur) ae.blur();
+        if (e.ctrlKey) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+        return;
+      }
+
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
 
       // Insert mode: the page owns everything until Esc.
       if (insert) return;

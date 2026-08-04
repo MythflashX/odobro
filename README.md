@@ -364,9 +364,11 @@ figure is observable rather than claimed.
 
 Vim keys are modal, like vim itself: `i` enters insert mode — every key
 belongs to the page until `Esc` returns to normal mode, and a small badge
-shows the mode. `Esc` is never swallowed, so pages that use it (Odoo closes
-dialogs with it) keep working. Regardless of mode, keys never fire while an
-input, textarea, select or rich-text field has focus. Scrolling follows the
+shows the mode. `Esc` also blurs a focused field (vim-style) but is never
+swallowed, so pages that use it (Odoo closes dialogs with it) keep working;
+`Ctrl+Esc` is the guaranteed escape hatch — it forces normal mode and the
+page never sees it. Regardless of mode, keys never fire while an input,
+textarea, select or rich-text field has focus. Scrolling follows the
 page's real scroller (Odoo scrolls an inner container, not the document).
 The whole layer can be turned off per workspace in Settings → Vim keys.
 | `Ctrl+Shift+I` | Toggle DevTools |

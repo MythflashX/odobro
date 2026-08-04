@@ -150,6 +150,12 @@ export const webview = {
     call<void>('webview_set_content_visible', { visible }),
   toggleDevtools: (tabId: string) => call<boolean>('webview_toggle_devtools', { tabId }),
   setZoom: (tabId: string, zoom: number) => call<void>('webview_set_zoom', { tabId, zoom }),
+  /**
+   * Take native keyboard focus for the chrome. Needed before focusing any
+   * chrome input while a content webview is focused — DOM focus alone does
+   * not move the OS focus off the sibling native view.
+   */
+  focusChrome: () => call<void>('webview_focus_chrome'),
 }
 
 /* ---------------------------------------------------------- sessions -- */
