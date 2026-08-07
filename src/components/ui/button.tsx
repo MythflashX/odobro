@@ -17,7 +17,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-accent-fg hover:bg-accent-hover',
+        primary:
+          'bg-accent text-accent-fg transition-[color,background-color,box-shadow] hover:bg-accent-hover hover:shadow-[0_0_14px_-4px_var(--wb-accent)]',
         secondary: 'bg-raised text-fg border border-line hover:border-line-strong hover:bg-sunken',
         ghost: 'text-fg-secondary hover:bg-raised hover:text-fg',
         danger: 'bg-danger-subtle text-danger hover:bg-danger hover:text-fg-inverted',

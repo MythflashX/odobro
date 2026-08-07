@@ -17,14 +17,16 @@ export function FirstRun() {
   void importing
 
   return (
-    <div className="grid h-full place-items-center bg-base px-8">
+    <div className="wb-grid-bg grid h-full place-items-center bg-base px-8">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-accent">
+          <span className="wb-brackets relative grid size-9 place-items-center rounded-lg bg-accent">
             <Layers className="size-5 text-accent-fg" />
           </span>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-fg">Workspace Browser</h1>
+            <h1 className="font-mono text-lg font-semibold uppercase tracking-[0.14em] text-fg">
+              Workspace Browser
+            </h1>
             <p className="text-small text-fg-muted">A browser stripped down to what you need.</p>
           </div>
         </div>

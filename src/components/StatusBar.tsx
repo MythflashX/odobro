@@ -47,7 +47,7 @@ export function StatusBar() {
   return (
     <footer
       data-region="statusbar"
-      className="wb-divider-t flex h-6 shrink-0 items-center gap-3 bg-surface px-2.5 text-micro text-fg-muted"
+      className="wb-divider-t flex h-6 shrink-0 items-center gap-3 bg-surface px-2.5 font-mono text-micro tracking-[0.02em] text-fg-muted"
     >
       {notice ? (
         <NoticeStrip />
@@ -148,7 +148,7 @@ function Segment({
 }) {
   return (
     <span className="flex shrink-0 items-center gap-1.5" title={title}>
-      {Icon && <Icon className="size-3 opacity-60" />}
+      {Icon && <Icon className="size-3 text-accent-2 opacity-80" />}
       {children}
     </span>
   )

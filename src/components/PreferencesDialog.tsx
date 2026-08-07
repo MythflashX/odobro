@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/dialog'
 import type { PluginRecord, Preferences, Theme } from '@/types'
 
-const ACCENTS = ['#5B8DEF', '#7C5CFF', '#22C55E', '#F59E0B', '#EF4444', '#14B8A6', '#EC4899']
+const ACCENTS = ['#FF4655', '#3EDBF0', '#FF9F5A', '#F145A8', '#7C5CFF', '#3DDC97', '#E6EAF0']
 
 /** Global preferences: theme, defaults, shortcuts, plugins. */
 export function PreferencesDialog() {

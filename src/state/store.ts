@@ -104,7 +104,7 @@ interface AppState {
 
 const DEFAULT_PREFERENCES: Preferences = {
   theme: 'dark',
-  accent: '#5B8DEF',
+  accent: '#FF4655',
   defaultHomepage: 'about:blank',
   defaultZoom: 1,
   addressBarAlwaysVisible: false,
@@ -156,6 +156,11 @@ export const useApp = create<AppState>((set, get) => ({
   async bootstrap() {
     try {
       const data: Bootstrap = await ipc.app.bootstrap()
+      // Settings saved before the mecha-deck theme carry the old blue default;
+      // treat it as "never chose an accent" and move them to the new default.
+      if (data.preferences.accent.toLowerCase() === '#5b8def') {
+        data.preferences.accent = DEFAULT_PREFERENCES.accent
+      }
       set({
         ready: true,
         workspaces: data.workspaces,

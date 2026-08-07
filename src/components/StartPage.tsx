@@ -33,23 +33,42 @@ export function StartPage({ workspace }: { workspace: Workspace }) {
   }
 
   return (
-    <div className="absolute inset-0 grid place-items-center overflow-y-auto bg-base">
+    <div className="wb-grid-bg absolute inset-0 grid place-items-center overflow-y-auto bg-base">
       <div className="w-full max-w-xl -translate-y-8 px-8">
-        <div className="mb-7 flex flex-col items-center gap-3">
-          <span className="scale-[2.2]">
-            <WorkspaceGlyph workspace={workspace} active />
-          </span>
-          <p className="mt-2 text-md font-medium text-fg">{workspace.name}</p>
+        <div className="mb-8 flex flex-col items-center">
+          {/* Targeting reticle: two counter-rotating rings and four crosshair
+              ticks around the workspace mark. Idle-screen decoration only —
+              the global reduced-motion override stops the spin. */}
+          <div className="relative grid size-24 place-items-center">
+            <span
+              aria-hidden
+              className="wb-spin-slow absolute inset-0 rounded-full border border-dashed border-accent-2/40"
+            />
+            <span
+              aria-hidden
+              className="wb-spin-rev absolute inset-2.5 rounded-full border border-line-strong/60 [border-top-color:var(--wb-accent)]"
+            />
+            <Crosshair />
+            <span className="scale-[2.2]">
+              <WorkspaceGlyph workspace={workspace} active />
+            </span>
+          </div>
+          <p className="mt-5 font-mono text-md font-semibold uppercase tracking-[0.22em] text-fg">
+            {workspace.name}
+          </p>
+          <p className="wb-label mt-1.5 text-accent-2">
+            {home ? `link · ${displayHost(home)}` : 'standby'}
+          </p>
         </div>
 
         <div
           className={cn(
-            'flex h-11 items-center gap-2.5 rounded-full border border-line bg-sunken px-4',
+            'wb-brackets relative flex h-11 items-center gap-2.5 rounded-md border border-line bg-sunken px-4',
             'transition-colors duration-[120ms]',
-            'focus-within:border-accent focus-within:bg-base',
+            'focus-within:border-accent-2 focus-within:bg-base',
           )}
         >
-          <Search className="size-4 shrink-0 text-fg-muted" />
+          <Search className="size-4 shrink-0 text-accent-2" />
           <input
             ref={inputRef}
             autoFocus
@@ -65,7 +84,7 @@ export function StartPage({ workspace }: { workspace: Workspace }) {
               }
             }}
             className={cn(
-              'wb-selectable min-w-0 flex-1 bg-transparent font-mono text-small text-fg',
+              'wb-selectable min-w-0 flex-1 bg-transparent font-mono text-small text-fg caret-accent-2',
               'placeholder:font-sans placeholder:text-fg-muted focus:outline-none',
             )}
             aria-label="Go to URL"
@@ -75,7 +94,7 @@ export function StartPage({ workspace }: { workspace: Workspace }) {
               type="button"
               onClick={commit}
               aria-label="Go"
-              className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-accent-fg"
+              className="grid size-6 shrink-0 place-items-center rounded-sm bg-accent text-accent-fg"
             >
               <ArrowRight className="size-3.5" />
             </button>
@@ -88,8 +107,8 @@ export function StartPage({ workspace }: { workspace: Workspace }) {
               type="button"
               onClick={() => void navigate(home)}
               className={cn(
-                'flex items-center gap-1.5 rounded-full border border-line px-3 py-1',
-                'text-small text-fg-secondary transition-colors duration-[120ms]',
+                'flex items-center gap-1.5 rounded-md border border-line px-3 py-1',
+                'font-mono text-small text-fg-secondary transition-colors duration-[120ms]',
                 'hover:border-accent hover:text-fg',
               )}
             >
@@ -106,5 +125,17 @@ export function StartPage({ workspace }: { workspace: Workspace }) {
         </p>
       </div>
     </div>
+  )
+}
+
+/** Four static crosshair ticks at the reticle's cardinal points. */
+function Crosshair() {
+  return (
+    <>
+      <span aria-hidden className="absolute -top-1 left-1/2 h-2 w-px -translate-x-1/2 bg-accent-2/70" />
+      <span aria-hidden className="absolute -bottom-1 left-1/2 h-2 w-px -translate-x-1/2 bg-accent-2/70" />
+      <span aria-hidden className="absolute -left-1 top-1/2 h-px w-2 -translate-y-1/2 bg-accent-2/70" />
+      <span aria-hidden className="absolute -right-1 top-1/2 h-px w-2 -translate-y-1/2 bg-accent-2/70" />
+    </>
   )
 }

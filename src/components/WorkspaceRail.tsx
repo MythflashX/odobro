@@ -210,7 +210,9 @@ function WorkspaceButton({
         'group relative flex h-9 w-full items-center gap-2.5 rounded-md',
         'transition-colors duration-[120ms]',
         expanded ? 'px-2.5' : 'justify-center px-0',
-        active ? 'bg-accent-subtle text-fg' : 'text-fg-secondary hover:bg-raised hover:text-fg',
+        active
+          ? 'wb-brackets bg-accent-subtle text-fg'
+          : 'text-fg-secondary hover:bg-raised hover:text-fg',
         isOver && 'ring-1 ring-accent',
       )}
       style={accent && active ? { backgroundColor: `${accent}22` } : undefined}

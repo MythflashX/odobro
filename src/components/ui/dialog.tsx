@@ -39,7 +39,9 @@ export const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         'fixed left-1/2 top-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2',
-        'rounded-lg border border-line bg-overlay shadow-2xl shadow-black/40',
+        // Notched corners clip any shadow, so depth comes from the dimmed
+        // overlay plus the rank stripe along the top edge.
+        'wb-notch wb-rankstripe rounded-lg border border-line bg-overlay',
         'focus:outline-none',
         width === 'sm' && 'max-w-sm',
         width === 'md' && 'max-w-lg',
@@ -91,7 +93,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('text-md font-semibold tracking-tight text-fg', className)}
+    className={cn('font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fg', className)}
     {...props}
   />
 ))

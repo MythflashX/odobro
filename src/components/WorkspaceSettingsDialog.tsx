@@ -114,7 +114,7 @@ export function WorkspaceSettingsDialog() {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={draft.accent ?? '#5B8DEF'}
+                value={draft.accent ?? '#FF4655'}
                 onChange={(e) => setDraft({ ...draft, accent: e.target.value })}
                 className="size-7 cursor-pointer rounded border border-line bg-transparent"
                 aria-label="Accent colour"

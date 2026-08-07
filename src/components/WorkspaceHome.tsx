@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 
-import { displayHost } from '@/lib/utils'
+import { cn, displayHost } from '@/lib/utils'
 import { useApp } from '@/state/store'
 import { runCommand } from '@/state/commands'
 import { Kbd } from '@/components/ui/kbd'
@@ -18,9 +18,10 @@ export function WorkspaceHome() {
   const activate = useApp((s) => s.activateWorkspace)
 
   return (
-    <div className="grid h-full place-items-center overflow-y-auto bg-base px-8 py-10">
+    <div className="wb-grid-bg grid h-full place-items-center overflow-y-auto bg-base px-8 py-10">
       <div className="w-full max-w-2xl">
-        <h1 className="text-center text-lg font-semibold tracking-tight text-fg">
+        <p className="wb-label mb-2 text-center text-accent-2">select unit</p>
+        <h1 className="text-center font-mono text-lg font-semibold uppercase tracking-[0.18em] text-fg">
           Choose a workspace
         </h1>
         <p className="mt-1 text-center text-small text-fg-muted">
@@ -33,7 +34,11 @@ export function WorkspaceHome() {
               key={workspace.id}
               type="button"
               onClick={() => void activate(workspace.id)}
-              className="group flex w-40 flex-col items-center gap-3 rounded-lg border border-line bg-surface px-4 py-6 transition-colors duration-[120ms] hover:border-accent hover:bg-raised"
+              className={cn(
+                'group relative flex w-40 flex-col items-center gap-3 rounded-lg border border-line bg-surface px-4 py-6',
+                'transition-[color,background-color,border-color,box-shadow] duration-[120ms]',
+                'hover:border-accent hover:bg-raised hover:shadow-[0_0_16px_-6px_var(--wb-accent)]',
+              )}
             >
               <span className="scale-[2]">
                 <WorkspaceGlyph workspace={workspace} active />

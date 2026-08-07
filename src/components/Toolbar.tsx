@@ -212,7 +212,7 @@ function ToolbarButton({
             'transition-colors duration-[120ms]',
             'hover:bg-raised hover:text-fg',
             'disabled:pointer-events-none disabled:opacity-30',
-            active && 'bg-accent-subtle text-accent hover:text-accent',
+            active && 'bg-accent-subtle text-accent shadow-[0_0_9px_-2px_var(--wb-accent)] hover:text-accent',
           )}
         >
           <Icon className="size-3.5" />

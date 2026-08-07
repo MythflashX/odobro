@@ -82,8 +82,13 @@ export function FindBar() {
   const showCount = tabId !== null && query.trim() !== '' && matches !== null
 
   return (
-    <div className="flex h-5 min-w-0 flex-1 items-center gap-1.5 rounded border border-accent bg-sunken px-1.5">
-      <TextSearch className="size-3 shrink-0 text-fg-muted" />
+    <div
+      className={cn(
+        'flex h-5 min-w-0 flex-1 items-center gap-1.5 rounded border border-accent-2 bg-sunken px-1.5',
+        'shadow-[0_0_10px_-3px_var(--wb-accent-2)]',
+      )}
+    >
+      <TextSearch className="size-3 shrink-0 text-accent-2" />
       <input
         ref={inputRef}
         autoFocus
@@ -103,7 +108,7 @@ export function FindBar() {
           }
         }}
         className={cn(
-          'wb-selectable min-w-0 flex-1 bg-transparent font-mono text-micro text-fg',
+          'wb-selectable min-w-0 flex-1 bg-transparent font-mono text-micro text-fg caret-accent-2',
           'placeholder:font-sans placeholder:text-fg-muted focus:outline-none',
         )}
         aria-label="Find in page"

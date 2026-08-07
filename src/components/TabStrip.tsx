@@ -152,12 +152,12 @@ function TabItem({
         isOver && 'ring-1 ring-inset ring-accent',
       )}
     >
-      {/* Active tab marker sits on the top edge — a single accent line rather
+      {/* Active tab marker sits on the top edge — a red→cyan HUD ramp rather
           than a raised "browser tab" shape. */}
       <span
         aria-hidden
         className={cn(
-          'absolute inset-x-0 top-0 h-0.5 bg-accent transition-opacity duration-[120ms]',
+          'wb-active-bar absolute inset-x-0 top-0 h-0.5 transition-opacity duration-[120ms]',
           active ? 'opacity-100' : 'opacity-0',
         )}
       />
@@ -209,7 +209,7 @@ function TabStatus({ tab }: { tab: Tab }) {
     return (
       <span
         aria-label="Loading"
-        className="size-3 shrink-0 animate-spin rounded-full border border-line-strong border-t-accent"
+        className="size-3 shrink-0 animate-spin rounded-full border border-line-strong border-t-accent-2"
       />
     )
   }

@@ -189,7 +189,7 @@ export function Field({
 /** Section heading inside a settings pane. */
 export function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-1 mt-5 text-micro font-semibold uppercase tracking-[0.08em] text-fg-muted first:mt-0">
+    <h3 className="mb-1 mt-5 font-mono text-micro font-semibold uppercase tracking-[0.12em] text-accent-2 first:mt-0">
       {children}
     </h3>
   )

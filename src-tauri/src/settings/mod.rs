@@ -55,7 +55,7 @@ impl Default for Preferences {
     fn default() -> Self {
         Self {
             theme: Theme::Dark,
-            accent: "#5B8DEF".to_string(),
+            accent: "#FF4655".to_string(),
             default_homepage: "about:blank".to_string(),
             default_zoom: 1.0,
             address_bar_always_visible: false,

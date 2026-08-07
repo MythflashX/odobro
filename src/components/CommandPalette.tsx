@@ -81,7 +81,7 @@ export function CommandPalette() {
         <DialogTitle className="sr-only">Command palette</DialogTitle>
 
         <div className="flex items-center gap-2 border-b border-line-subtle px-3 py-2.5">
-          <Search className="size-3.5 shrink-0 text-fg-muted" />
+          <Search className="size-3.5 shrink-0 text-accent-2" />
           <input
             autoFocus
             value={query}
@@ -99,7 +99,7 @@ export function CommandPalette() {
               }
             }}
             placeholder="Search commands and workspaces…"
-            className="wb-selectable min-w-0 flex-1 bg-transparent text-md text-fg placeholder:text-fg-muted focus:outline-none"
+            className="wb-selectable min-w-0 flex-1 bg-transparent text-md text-fg caret-accent-2 placeholder:text-fg-muted focus:outline-none"
             aria-label="Search commands"
           />
           <Kbd keys="Esc" />
@@ -163,7 +163,9 @@ function PaletteRow({
       className={cn(
         'flex h-8 w-full items-center gap-2.5 rounded px-2 text-left',
         'transition-colors duration-[120ms]',
-        selected ? 'bg-accent-subtle text-fg' : 'text-fg-secondary',
+        selected
+          ? 'bg-accent-subtle text-fg shadow-[inset_2px_0_0_var(--wb-accent)]'
+          : 'text-fg-secondary',
       )}
     >
       <span className="grid size-4 shrink-0 place-items-center text-fg-muted">
@@ -171,7 +173,7 @@ function PaletteRow({
       </span>
       <span className="min-w-0 flex-1 truncate text-small">{entryTitle(entry)}</span>
       {inert && <span className="shrink-0 text-micro text-warning">no host</span>}
-      <span className="shrink-0 text-micro text-fg-muted">{category}</span>
+      <span className="wb-label shrink-0 text-fg-muted">{category}</span>
       {accelerator && <Kbd keys={accelerator} />}
     </button>
   )

@@ -23,6 +23,14 @@ export function applyTheme(theme: Theme, accent?: string): void {
       '--wb-accent-text',
       luminance(accent) > 0.55 ? '#0B1220' : '#FFFFFF',
     )
+    // The deck runs two accents: the user's, and a fixed instrumentation cyan.
+    // If the user picks a cyan-ish accent the pair would collapse into one
+    // colour, so the secondary flips to red to keep the contrast.
+    const cyanish = hue(accent) >= 150 && hue(accent) <= 230
+    document.documentElement.style.setProperty(
+      '--wb-accent-2',
+      cyanish ? (resolved === 'dark' ? '#FF4655' : '#E0364A') : resolved === 'dark' ? '#3EDBF0' : '#0895AD',
+    )
   }
 
   try {
@@ -55,6 +63,20 @@ function shade(hex: string, percent: number): string {
   const adjust = (channel: number) =>
     Math.round(Math.min(255, Math.max(0, channel + (percent / 100) * 255)))
   return `#${[adjust(r), adjust(g), adjust(b)].map((c) => c.toString(16).padStart(2, '0')).join('')}`
+}
+
+/** Hue in degrees [0, 360) — enough to tell "cyan-ish" from everything else. */
+function hue(hex: string): number {
+  const { r, g, b } = parseHex(hex)
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  if (max === min) return 0
+  const d = max - min
+  let h: number
+  if (max === r) h = ((g - b) / d) % 6
+  else if (max === g) h = (b - r) / d + 2
+  else h = (r - g) / d + 4
+  return (h * 60 + 360) % 360
 }
 
 /** Relative luminance, used to choose a readable foreground. */
