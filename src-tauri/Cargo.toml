@@ -55,6 +55,15 @@ tempfile = "3"
 [features]
 default = []
 
+[profile.dev]
+# Full debuginfo for the dependency tree costs ~10 GB of target/ for a crate
+# that is debugged with logs, not a debugger. Line tables keep backtraces
+# readable at a fraction of the size; dependencies get none at all.
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 # Startup time and binary size are product requirements, not nice-to-haves.
 codegen-units = 1
