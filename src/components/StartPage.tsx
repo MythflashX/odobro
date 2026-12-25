@@ -36,29 +36,33 @@ export function StartPage({ workspace }: { workspace: Workspace }) {
     <div className="wb-grid-bg absolute inset-0 grid place-items-center overflow-y-auto bg-base">
       <div className="w-full max-w-xl -translate-y-8 px-8">
         <div className="mb-8 flex flex-col items-center">
-          {/* Targeting reticle: two counter-rotating rings and four crosshair
-              ticks around the workspace mark. Idle-screen decoration only —
-              the global reduced-motion override stops the spin. */}
+          {/* Halo: two concentric gold rings around the workspace mark, after
+              the crown of a Ternomicon card. Static. The reticle this replaces
+              span counter-rotating rings forever, which is motion with nothing
+              to report — a grimoire is still, and an idle screen that moves
+              reads as a process the user has lost track of. */}
           <div className="relative grid size-24 place-items-center">
             <span
               aria-hidden
-              className="wb-spin-slow absolute inset-0 rounded-full border border-dashed border-accent-2/40"
+              className="absolute inset-0 rounded-full border"
+              style={{ borderColor: 'color-mix(in srgb, var(--wb-rule) 38%, transparent)' }}
             />
             <span
               aria-hidden
-              className="wb-spin-rev absolute inset-2.5 rounded-full border border-line-strong/60 [border-top-color:var(--wb-accent)]"
+              className="absolute inset-2.5 rounded-full border"
+              style={{ borderColor: 'color-mix(in srgb, var(--wb-rule) 18%, transparent)' }}
             />
-            <Crosshair />
             <span className="scale-[2.2]">
               <WorkspaceGlyph workspace={workspace} active />
             </span>
           </div>
-          <p className="mt-5 font-mono text-md font-semibold uppercase tracking-[0.22em] text-fg">
+          <p className="mt-5 font-sans text-xl font-medium tracking-[0.04em] text-fg">
             {workspace.name}
           </p>
-          <p className="wb-label mt-1.5 text-accent-2">
-            {home ? `link · ${displayHost(home)}` : 'standby'}
-          </p>
+          <div aria-hidden className="wb-fleuron mt-2 w-40">
+            ◆
+          </div>
+          <p className="wb-label mt-2">{home ? displayHost(home) : 'standby'}</p>
         </div>
 
         <div
@@ -125,17 +129,5 @@ export function StartPage({ workspace }: { workspace: Workspace }) {
         </p>
       </div>
     </div>
-  )
-}
-
-/** Four static crosshair ticks at the reticle's cardinal points. */
-function Crosshair() {
-  return (
-    <>
-      <span aria-hidden className="absolute -top-1 left-1/2 h-2 w-px -translate-x-1/2 bg-accent-2/70" />
-      <span aria-hidden className="absolute -bottom-1 left-1/2 h-2 w-px -translate-x-1/2 bg-accent-2/70" />
-      <span aria-hidden className="absolute -left-1 top-1/2 h-px w-2 -translate-y-1/2 bg-accent-2/70" />
-      <span aria-hidden className="absolute -right-1 top-1/2 h-px w-2 -translate-y-1/2 bg-accent-2/70" />
-    </>
   )
 }

@@ -20,8 +20,11 @@ export function WorkspaceHome() {
   return (
     <div className="wb-grid-bg grid h-full place-items-center overflow-y-auto bg-base px-8 py-10">
       <div className="w-full max-w-2xl">
-        <p className="wb-label mb-2 text-center text-accent-2">select unit</p>
-        <h1 className="text-center font-mono text-lg font-semibold uppercase tracking-[0.18em] text-fg">
+        <p className="wb-label mb-2 text-center">isolated profiles</p>
+        <h1
+          className="text-center text-xl font-semibold uppercase tracking-[0.14em] text-fg"
+          style={{ fontFamily: 'var(--font-caps)' }}
+        >
           Choose a workspace
         </h1>
         <p className="mt-1 text-center text-small text-fg-muted">

@@ -20,13 +20,19 @@ export function FirstRun() {
     <div className="wb-grid-bg grid h-full place-items-center bg-base px-8">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center gap-3">
-          <span className="wb-brackets relative grid size-9 place-items-center rounded-lg bg-accent">
-            <Layers className="size-5 text-accent-fg" />
+          <span
+            className="wb-brackets relative grid size-9 place-items-center rounded-sm"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--wb-accent) 18%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--wb-rule) 45%, transparent)',
+            }}
+          >
+            <Layers className="size-5" style={{ color: 'var(--wb-accent-2)' }} />
           </span>
           <div>
-            <h1 className="font-mono text-lg font-semibold uppercase tracking-[0.14em] text-fg">
-              Workspace Browser
-            </h1>
+            {/* The one blackletter in the product. A wordmark can afford to be
+                read slowly; nothing else in the chrome can. */}
+            <h1 className="wb-wordmark text-xl leading-tight">Workspace Browser</h1>
             <p className="text-small text-fg-muted">A browser stripped down to what you need.</p>
           </div>
         </div>

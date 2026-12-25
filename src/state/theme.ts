@@ -18,18 +18,21 @@ export function applyTheme(theme: Theme, accent?: string): void {
   if (accent) {
     document.documentElement.style.setProperty('--wb-accent', accent)
     document.documentElement.style.setProperty('--wb-accent-hover', shade(accent, resolved === 'dark' ? 12 : -12))
-    // Pick readable foreground for filled accent surfaces.
+    // Pick readable foreground for filled accent surfaces. Ink and parchment,
+    // not black and white — a pure white label on oxblood is the one thing
+    // that makes the whole palette look like a bootstrap theme.
     document.documentElement.style.setProperty(
       '--wb-accent-text',
-      luminance(accent) > 0.55 ? '#0B1220' : '#FFFFFF',
+      luminance(accent) > 0.55 ? '#231A10' : '#F5EFE0',
     )
-    // The deck runs two accents: the user's, and a fixed instrumentation cyan.
-    // If the user picks a cyan-ish accent the pair would collapse into one
-    // colour, so the secondary flips to red to keep the contrast.
-    const cyanish = hue(accent) >= 150 && hue(accent) <= 230
+    // The chrome runs two accents: the user's, and a fixed instrumentation
+    // gold. If the user picks a gold-ish accent the pair collapses into one
+    // colour, so the secondary flips to oxblood to keep them apart. The gold
+    // hairline (`--wb-rule`) is structural and deliberately does not flip.
+    const goldish = hue(accent) >= 30 && hue(accent) <= 60
     document.documentElement.style.setProperty(
       '--wb-accent-2',
-      cyanish ? (resolved === 'dark' ? '#FF4655' : '#E0364A') : resolved === 'dark' ? '#3EDBF0' : '#0895AD',
+      goldish ? (resolved === 'dark' ? '#C2342E' : '#8E1C24') : resolved === 'dark' ? '#C9A34E' : '#7E632A',
     )
   }
 

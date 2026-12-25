@@ -283,8 +283,16 @@ export function WorkspaceGlyph({
         isEmoji
           ? undefined
           : {
-              backgroundColor: active ? accent : 'var(--wb-border)',
-              color: active ? 'var(--wb-accent-text)' : 'var(--wb-text-secondary)',
+              // An illuminated initial, not a filled chip. A solid accent
+              // block is fine once in a rail, but the chooser shows every
+              // workspace at once and six saturated tiles swamp the page —
+              // the tint plus a hairline reads as the same mark, quietly.
+              fontFamily: 'var(--font-caps)',
+              backgroundColor: active
+                ? `color-mix(in srgb, ${accent} 22%, transparent)`
+                : 'color-mix(in srgb, var(--wb-text-muted) 10%, transparent)',
+              border: `1px solid ${active ? accent : 'var(--wb-border)'}`,
+              color: active ? 'var(--wb-text)' : 'var(--wb-text-secondary)',
             }
       }
     >

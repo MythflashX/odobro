@@ -29,7 +29,11 @@ import {
 } from '@/components/ui/dialog'
 import type { PluginRecord, Preferences, Theme } from '@/types'
 
-const ACCENTS = ['#FF4655', '#3EDBF0', '#FF9F5A', '#F145A8', '#7C5CFF', '#3DDC97', '#E6EAF0']
+/** Every swatch is drawn from the grimoire palette or its two sibling
+ *  projects, so a workspace tint can never clash with the chrome it tints:
+ *  ember, gold, crimson (Ternomicon), sage and rose (Gestalt), verdigris
+ *  (Phocon), parchment (Ternomicon). */
+const ACCENTS = ['#C2342E', '#C9A34E', '#8E1C24', '#7FB69A', '#2E7D6F', '#FFB2B9', '#EDE3CC']
 
 /** Global preferences: theme, defaults, shortcuts, plugins. */
 export function PreferencesDialog() {
