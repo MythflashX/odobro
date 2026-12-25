@@ -21,6 +21,25 @@ use crate::webview::WebviewHost;
 /// Filename of the metadata database inside the app data directory.
 const DATABASE_FILE: &str = "workspaces.db";
 
+/// Entries at the app-data root that belong to *us* and survive a wipe.
+///
+/// Everything here is configuration or is wiped by its own owner; anything
+/// else found at the root is engine litter. See [`AppState::wipe_engine_litter`]
+/// for why this is a keep-list.
+const ROOT_KEEP: &[&str] = &[
+    DATABASE_FILE,
+    // SQLite's sidecars. Dropping these loses committed data: this app's own
+    // WAL has gone months without a checkpoint, so it is not a spare copy.
+    "workspaces.db-wal",
+    "workspaces.db-shm",
+    // Saved sessions are configuration the user asked for explicitly.
+    "sessions",
+    // The chrome's own theme preference, not page data.
+    "localstorage",
+    // Owned by `ProfileManager::wipe_all`, which runs just before this.
+    "profiles",
+];
+
 /// Everything the backend needs, assembled once at startup.
 pub struct AppState {
     pub db: Arc<Database>,
@@ -108,13 +127,119 @@ impl AppState {
         if !removed.is_empty() {
             tracing::info!(count = removed.len(), "wiped all profile data");
         }
+        self.wipe_engine_litter();
         Ok(removed.len())
+    }
+
+    /// Removes everything the engine leaves at the app-data *root*.
+    ///
+    /// The chrome webview has no dedicated profile directory, so WebKit's
+    /// default data manager writes its caches beside our database, and none of
+    /// it is covered by the per-profile wipe.
+    ///
+    /// This is a keep-list rather than a list of things to delete, and that
+    /// direction is the whole point. WebKit invents new storage between
+    /// releases: 2.54 writes `hsts-storage.sqlite`, a plain *file*, which the
+    /// previous directory-only delete-list missed entirely — it survived every
+    /// wipe since July. Forgetting an entry on a delete-list means browsing
+    /// data silently outliving a run, which is the one thing this app promises
+    /// cannot happen. Forgetting one on a keep-list means the engine rebuilds
+    /// a cache. Only the second failure is acceptable, so unknown entries are
+    /// treated as litter.
+    fn wipe_engine_litter(&self) {
+        let entries = match std::fs::read_dir(&self.data_dir) {
+            Ok(entries) => entries,
+            Err(err) => {
+                tracing::warn!(%err, "could not read app-data root to wipe engine litter");
+                return;
+            }
+        };
+
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            if ROOT_KEEP.contains(&name.to_string_lossy().as_ref()) {
+                continue;
+            }
+            let path = entry.path();
+            let removed = if path.is_dir() {
+                std::fs::remove_dir_all(&path)
+            } else {
+                std::fs::remove_file(&path)
+            };
+            if let Err(err) = removed {
+                tracing::warn!(%err, path = %path.display(), "engine litter wipe failed");
+            }
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wipe_removes_engine_litter_but_spares_chrome_storage() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("app-data");
+        let state = AppState::new(&root).unwrap();
+
+        for dir in ["WebKitCache/Version 17", "CacheStorage", "storage", "mediakeys"] {
+            std::fs::create_dir_all(root.join(dir)).unwrap();
+        }
+        std::fs::create_dir_all(root.join("localstorage")).unwrap();
+        std::fs::write(root.join("localstorage/wb.theme"), b"dark").unwrap();
+
+        state.wipe_profile_data().unwrap();
+
+        assert!(!root.join("WebKitCache").exists());
+        assert!(!root.join("CacheStorage").exists());
+        assert!(!root.join("storage").exists());
+        assert!(!root.join("mediakeys").exists());
+        assert!(root.join("localstorage/wb.theme").exists());
+    }
+
+    /// Regression: the previous wipe matched a fixed list of directory names,
+    /// so `hsts-storage.sqlite` — a file, written by WebKitGTK 2.54 — survived
+    /// every wipe. Browsing state is not allowed to outlive a run.
+    #[test]
+    fn wipe_removes_engine_files_not_just_directories() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("app-data");
+        let state = AppState::new(&root).unwrap();
+
+        std::fs::write(root.join("hsts-storage.sqlite"), b"hsts").unwrap();
+        // Stand-in for whatever the next engine release decides to write.
+        std::fs::write(root.join("some-future-engine.db"), b"x").unwrap();
+        std::fs::create_dir_all(root.join("ServiceWorkers")).unwrap();
+
+        state.wipe_profile_data().unwrap();
+
+        assert!(!root.join("hsts-storage.sqlite").exists());
+        assert!(!root.join("some-future-engine.db").exists());
+        assert!(!root.join("ServiceWorkers").exists());
+    }
+
+    /// The flip side of a keep-list: it must never eat configuration. Losing
+    /// `workspaces.db-wal` would lose committed workspaces, because this app's
+    /// WAL routinely goes unchecked for months.
+    #[test]
+    fn wipe_never_touches_configuration() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("app-data");
+        let state = AppState::new(&root).unwrap();
+
+        std::fs::write(root.join("workspaces.db-wal"), b"wal").unwrap();
+        std::fs::write(root.join("workspaces.db-shm"), b"shm").unwrap();
+        std::fs::create_dir_all(root.join("sessions/ws-1")).unwrap();
+        std::fs::write(root.join("sessions/ws-1/s.json"), b"{}").unwrap();
+
+        state.wipe_profile_data().unwrap();
+
+        assert!(root.join(DATABASE_FILE).exists());
+        assert!(root.join("workspaces.db-wal").exists());
+        assert!(root.join("workspaces.db-shm").exists());
+        assert!(root.join("sessions/ws-1/s.json").exists());
+    }
 
     #[test]
     fn new_creates_the_data_directory() {

@@ -132,6 +132,11 @@ impl WorkspaceSettings {
     /// Disabling *either* cache or cookies puts the whole profile in
     /// non-persistent mode, because the platform webviews expose one
     /// persistence switch, not per-store toggles.
+    ///
+    /// Non-persistent is *not* the same as off, and this must not be read as
+    /// if it were: it governs where data lives, never whether it is collected.
+    /// Refusing cookies outright is a separate, engine-level act — see the
+    /// accept-policy branch in [`crate::webview::platform::apply`].
     pub fn is_ephemeral(&self) -> bool {
         self.tab_mode == TabMode::Isolated || !self.cache_enabled || !self.cookies_enabled
     }

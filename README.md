@@ -24,13 +24,14 @@ Two rules define the product:
 
 | Area | State |
 |---|---|
-| Rust backend | Implemented, 140 tests passing |
-| React frontend | Implemented, 24 tests passing, typechecks clean |
+| Rust backend | Implemented, 162 tests passing, clippy clean at `-D warnings` |
+| React frontend | Implemented, 34 tests passing, typechecks clean |
 | Profile isolation | Implemented on Linux, Windows, macOS 14+ (see [caveats](#profile-isolation-what-actually-happens)) |
+| Isolation **verified against the engine** | Yes — `scripts/verify-isolation.py`, on WebKitGTK 2.54.2 |
 | Sessions, workspaces, tabs, settings | Implemented |
 | Plugin **registry** | Implemented — manifests parse, validate, namespace and persist |
 | Plugin **host** (executing plugin code) | **Not implemented.** Contributions render but are marked inert |
-| Verified running | Linux / WebKitGTK 2.52 — window opens, UI loads, profiles created |
+| Verified running | Linux / WebKitGTK 2.54.2 — window opens, UI loads, profiles created |
 
 Build verification on Windows and macOS has not been possible in this
 environment. The platform-specific code paths are `cfg`-gated and documented in
@@ -95,7 +96,9 @@ build; the symlink picks the new binary up automatically.
 npm run build        # produces installers under src-tauri/target/release/bundle/
 ```
 
-Targets are configured for `.deb`, `.AppImage`, `.msi`/NSIS, `.app` and `.dmg`.
+Only `.deb` is enabled in `tauri.conf.json`. The other targets
+(`.AppImage`, `.msi`/NSIS, `.app`, `.dmg`) are a one-line change to
+`bundle.targets`, but none of them has been built or tested here.
 
 ### Test and check
 
@@ -104,7 +107,15 @@ cargo test  --manifest-path src-tauri/Cargo.toml
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 npm run typecheck                                    # tsc --noEmit
 npm test                                             # vitest
+xvfb-run -a scripts/verify-isolation.py              # the isolation guarantee
 ```
+
+The last one is the only check that exercises the **engine**. The Rust suite
+can prove two workspaces get two directories; it cannot prove WebKitGTK keeps
+their cookies apart, and that is the entire product. Run it after any change
+to profiles, webview construction, or the dependency versions — a wry or
+WebKitGTK upgrade is exactly the kind of thing that could silently collapse
+every tab into one cookie jar.
 
 Set `WB_LOG=debug` for backend logging.
 

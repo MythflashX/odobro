@@ -71,6 +71,10 @@ impl MetricsCollector {
     pub fn unsubscribe(&self) -> bool {
         // Saturating: an unbalanced unsubscribe (a reloaded frontend) must not
         // wrap the counter and leave the sampler running forever.
+        // `fetch_update` is deprecated in favour of `try_update`, which is
+        // stable only from 1.95. This crate's MSRV is 1.82, so the new name is
+        // not available yet; switch when the MSRV passes 1.95.
+        #[allow(deprecated)]
         let previous = self
             .subscribers
             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {

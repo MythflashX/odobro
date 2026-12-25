@@ -77,12 +77,16 @@ pub fn apply<R: Runtime>(webview: &tauri::webview::Webview<R>, settings: &Worksp
     let hardware = settings.hardware_acceleration;
     let cache = settings.cache_enabled;
     let devtools = settings.devtools;
+    let cookies = settings.cookies_enabled;
 
-    let _ = (javascript, hardware, cache, devtools);
+    let _ = (javascript, hardware, cache, devtools, cookies);
 
     #[cfg(target_os = "linux")]
     {
-        use webkit2gtk::{HardwareAccelerationPolicy, SettingsExt, WebViewExt};
+        use webkit2gtk::{
+            CookieAcceptPolicy, CookieManagerExt, HardwareAccelerationPolicy, SettingsExt,
+            WebViewExt, WebsiteDataManagerExt,
+        };
 
         webview.with_webview(move |platform| {
             let inner = platform.inner();
@@ -98,6 +102,18 @@ pub fn apply<R: Runtime>(webview: &tauri::webview::Webview<R>, settings: &Worksp
             } else {
                 HardwareAccelerationPolicy::Never
             });
+
+            // "Cookies off" used to mean only "do not write them to disk":
+            // the profile was forced non-persistent and the engine went on
+            // accepting cookies in memory for the life of the run. A user who
+            // turns cookies off to stop two Odoo instances sharing a
+            // `session_id` got no such protection. Refuse them for real.
+            if !cookies {
+                match WebViewExt::website_data_manager(&inner).and_then(|dm| dm.cookie_manager()) {
+                    Some(manager) => manager.set_accept_policy(CookieAcceptPolicy::Never),
+                    None => tracing::warn!("no cookie manager; cannot honour cookies-off"),
+                }
+            }
         })?;
     }
 
