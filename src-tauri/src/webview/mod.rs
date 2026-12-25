@@ -419,9 +419,21 @@ impl WebviewHost {
         }
 
         if content_visible {
-            if let Some(id) = active {
-                if let Some(webview) = app.get_webview(&content_label(id)) {
+            match active.and_then(|id| app.get_webview(&content_label(id))) {
+                Some(webview) => {
                     let _ = webview.set_focus();
+                }
+                // Nothing native to focus: a start-page tab owns no webview,
+                // and a workspace may have no tabs at all. Focus has to be
+                // handed back to the chrome explicitly, because otherwise the
+                // *previous* workspace's content view — now hidden — keeps
+                // keyboard focus, and every shell shortcut silently stops
+                // working. Switching to a fresh workspace and pressing Ctrl+L
+                // did nothing at all until this branch existed.
+                None => {
+                    if let Some(chrome) = app.get_webview(CHROME_WEBVIEW) {
+                        let _ = chrome.set_focus();
+                    }
                 }
             }
         }
