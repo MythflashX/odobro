@@ -189,8 +189,9 @@ export function Field({
 /** Section heading inside a settings pane. */
 export function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-1 mt-5 font-mono text-micro font-semibold uppercase tracking-[0.12em] text-accent-2 first:mt-0">
-      {children}
-    </h3>
+    // Not cyan: cyan means connectivity in this palette, and a settings
+    // heading is not a status. The label voice is deliberately quiet —
+    // headings organise, they do not compete with the controls under them.
+    <h3 className="wb-label mb-1.5 mt-5 first:mt-0">{children}</h3>
   )
 }

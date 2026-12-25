@@ -19,43 +19,45 @@ export function WorkspaceHome() {
 
   return (
     <div className="wb-grid-bg grid h-full place-items-center overflow-y-auto bg-base px-8 py-10">
-      <div className="w-full max-w-2xl">
-        <p className="wb-label mb-2 text-center">isolated profiles</p>
-        <h1
-          className="text-center text-xl font-semibold uppercase tracking-[0.14em] text-fg"
-          style={{ fontFamily: 'var(--font-caps)' }}
-        >
-          Choose a workspace
-        </h1>
-        <p className="mt-1 text-center text-small text-fg-muted">
+      {/* A list with hairline separators, not a grid of cards. Six bordered
+          boxes is the exact SaaS pattern this design is trying to get away
+          from, and it fails the product too: workspaces are a roster of
+          environments to scan down, so a column with aligned columns of data
+          reads faster than tiles that have to be visually re-parsed. */}
+      <div className="w-full max-w-xl">
+        <p className="wb-label mb-2">isolated profiles</p>
+        <h1 className="text-xl font-semibold tracking-[-0.015em] text-fg">Choose a workspace</h1>
+        <p className="mt-1 text-small text-fg-secondary">
           Each workspace is its own isolated world — nothing loads until you pick one.
         </p>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <div className="mt-7 border-t border-line-subtle">
           {workspaces.map((workspace, index) => (
             <button
               key={workspace.id}
               type="button"
               onClick={() => void activate(workspace.id)}
               className={cn(
-                'group relative flex w-40 flex-col items-center gap-3 rounded-lg border border-line bg-surface px-4 py-6',
-                'transition-[color,background-color,border-color,box-shadow] duration-[120ms]',
-                'hover:border-accent hover:bg-raised hover:shadow-[0_0_16px_-6px_var(--wb-accent)]',
+                'group relative flex w-full items-center gap-3.5 border-b border-line-subtle py-2.5 pl-3 pr-2 text-left',
+                'transition-colors duration-[120ms] hover:bg-surface',
+                // Red marks the row you are about to act on, and only that
+                // row. Five permanently red marks would make the accent
+                // decoration rather than a signal.
+                'before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-transparent',
+                'hover:before:bg-accent focus-visible:before:bg-accent',
               )}
             >
-              <span className="scale-[2]">
-                <WorkspaceGlyph workspace={workspace} active />
-              </span>
-              <span className="mt-2 max-w-full truncate text-small font-medium text-fg">
+              <WorkspaceGlyph workspace={workspace} />
+              <span className="min-w-0 flex-1 truncate text-small font-medium text-fg">
                 {workspace.name}
               </span>
-              <span className="max-w-full truncate font-mono text-micro text-fg-muted">
-                {displayHost(workspace.baseUrl) || 'no home page'}
+              <span className="wb-data shrink-0 text-micro text-fg-secondary">
+                {displayHost(workspace.baseUrl) || '—'}
               </span>
               {index < 9 && (
                 <Kbd
                   keys={`Ctrl+${index + 1}`}
-                  className="opacity-0 transition-opacity duration-[120ms] group-hover:opacity-100"
+                  className="shrink-0 opacity-0 transition-opacity duration-[120ms] group-hover:opacity-100"
                 />
               )}
             </button>
@@ -64,9 +66,11 @@ export function WorkspaceHome() {
           <button
             type="button"
             onClick={() => runCommand('workspace.new')}
-            className="flex w-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line px-4 py-6 text-fg-muted transition-colors duration-[120ms] hover:border-accent hover:text-accent"
+            className="flex w-full items-center gap-3.5 border-b border-line-subtle py-2.5 pl-3 pr-2 text-left text-fg-muted transition-colors duration-[120ms] hover:bg-surface hover:text-fg"
           >
-            <Plus className="size-6" />
+            <span className="grid size-5 shrink-0 place-items-center">
+              <Plus className="size-3.5" />
+            </span>
             <span className="text-small">New workspace</span>
           </button>
         </div>

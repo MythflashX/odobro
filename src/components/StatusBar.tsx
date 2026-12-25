@@ -98,7 +98,11 @@ export function StatusBar() {
             icon={online ? Wifi : WifiOff}
             title={online ? 'Connected' : 'No network connection'}
           >
-            <span className={cn(!online && 'text-warning')}>{online ? 'Online' : 'Offline'}</span>
+            {/* Connectivity is the cyan's job in this palette. Red must never
+                carry it: here red means "selected", not "bad". */}
+            <span className={online ? 'text-accent-2' : 'text-warning'}>
+              {online ? 'Online' : 'Offline'}
+            </span>
           </Segment>
 
           <div className="flex-1" />

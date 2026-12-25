@@ -104,7 +104,7 @@ interface AppState {
 
 const DEFAULT_PREFERENCES: Preferences = {
   theme: 'dark',
-  accent: '#C2342E',
+  accent: '#FF304F',
   defaultHomepage: 'about:blank',
   defaultZoom: 1,
   addressBarAlwaysVisible: false,
@@ -160,7 +160,7 @@ export const useApp = create<AppState>((set, get) => ({
       // equal to a superseded default means "never chose one" rather than
       // "chose that exact red". Carry those forward; anything else the user
       // picked deliberately and we leave alone.
-      const SUPERSEDED_DEFAULTS = ['#5b8def', '#ff4655']
+      const SUPERSEDED_DEFAULTS = ['#5b8def', '#ff4655', '#c2342e']
       if (SUPERSEDED_DEFAULTS.includes(data.preferences.accent.toLowerCase())) {
         data.preferences.accent = DEFAULT_PREFERENCES.accent
       }

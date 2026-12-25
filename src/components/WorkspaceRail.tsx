@@ -283,14 +283,14 @@ export function WorkspaceGlyph({
         isEmoji
           ? undefined
           : {
-              // An illuminated initial, not a filled chip. A solid accent
-              // block is fine once in a rail, but the chooser shows every
-              // workspace at once and six saturated tiles swamp the page —
-              // the tint plus a hairline reads as the same mark, quietly.
-              fontFamily: 'var(--font-caps)',
+              // A tinted plate with a hairline, not a filled chip. A solid
+              // accent block is fine once in a rail, but the chooser shows
+              // every workspace at once and six saturated tiles swamp the
+              // page. Mono, because the mark is an identifier.
+              fontFamily: 'var(--font-mono)',
               backgroundColor: active
-                ? `color-mix(in srgb, ${accent} 22%, transparent)`
-                : 'color-mix(in srgb, var(--wb-text-muted) 10%, transparent)',
+                ? `color-mix(in srgb, ${accent} 18%, transparent)`
+                : 'var(--wb-sunken)',
               border: `1px solid ${active ? accent : 'var(--wb-border)'}`,
               color: active ? 'var(--wb-text)' : 'var(--wb-text-secondary)',
             }

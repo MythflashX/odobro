@@ -15,7 +15,8 @@ export const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px]',
+      'fixed inset-0 z-50 backdrop-blur-[2px]',
+      '[background:var(--wb-scrim)]',
       'data-[state=open]:animate-in data-[state=open]:fade-in-0',
       'data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
       className,
@@ -39,9 +40,11 @@ export const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         'fixed left-1/2 top-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2',
-        // Notched corners clip any shadow, so depth comes from the dimmed
-        // overlay plus the rank stripe along the top edge.
-        'wb-notch wb-rankstripe rounded-lg border border-line bg-overlay',
+        // A dialog genuinely floats above the page, so it is one of the few
+        // surfaces allowed to blur. Depth is the blur, a real shadow and the
+        // top sheen — not an applied ornament.
+        'wb-glass wb-sheen wb-rankstripe relative rounded-md',
+        'shadow-[0_28px_70px_-18px_rgb(0_0_0/0.75)]',
         'focus:outline-none',
         width === 'sm' && 'max-w-sm',
         width === 'md' && 'max-w-lg',
@@ -93,7 +96,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fg', className)}
+    className={cn('text-base font-semibold tracking-[-0.01em] text-fg', className)}
     {...props}
   />
 ))

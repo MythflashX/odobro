@@ -41,11 +41,17 @@ pub fn render(uri: &str, reason: &str) -> String {
 <meta charset="utf-8">
 <title>Can't reach {esc_host}</title>
 <style>
+  /* The shell's palette, restated literally. This page is loaded into a
+     content webview, so it reaches neither the chrome's custom properties nor
+     its bundled fonts — the values have to be duplicated here, and they must
+     be kept in step with `src/styles/globals.css` by hand. It previously
+     shipped GitHub's dark palette, green button and all, which is the most
+     visible surface in the app that was not part of the design system. */
   :root {{ color-scheme: dark; }}
   html, body {{
     margin: 0; height: 100%;
-    background: #0f1115; color: #c9d1d9;
-    font-family: monospace;
+    background: #090A0C; color: #9298A1;
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
   }}
   .wrap {{
     min-height: 100%;
@@ -54,26 +60,35 @@ pub fn render(uri: &str, reason: &str) -> String {
     gap: 12px; padding: 32px; box-sizing: border-box;
     text-align: center;
   }}
+  /* Muted, not coloured. A failure is not a status worth spending an accent
+     on, and the face is the largest thing on the page. */
   .face {{
-    margin: 0; color: #7ee787;
+    margin: 0; color: #555B64;
     font-size: 56px; line-height: 1.2;
     white-space: nowrap;
   }}
-  h1 {{ margin: 8px 0 0; font-size: 18px; color: #e6edf3; }}
-  .quip {{ margin: 0; color: #8b949e; }}
+  h1 {{
+    margin: 8px 0 0; font-size: 18px; font-weight: 600;
+    letter-spacing: -0.015em; color: #F2F2F2;
+  }}
+  .quip {{ margin: 0; color: #9298A1; }}
+  /* The address is machine data, so it is mono and neutral. Deliberately not
+     cyan: cyan means reachable, and this page exists because it is not. */
   .url {{
     margin: 8px 0 0; padding: 6px 12px;
-    background: #161b22; border: 1px solid #30363d; border-radius: 6px;
-    color: #79c0ff; word-break: break-all; max-width: 80ch;
+    background: #121418; border: 1px solid #292D34; border-radius: 3px;
+    color: #F2F2F2; word-break: break-all; max-width: 80ch;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
   }}
-  .reason {{ margin: 4px 0 0; font-size: 12px; color: #8b949e; }}
+  .reason {{ margin: 4px 0 0; font-size: 12px; color: #555B64; }}
   a.retry {{
     margin-top: 16px; padding: 8px 20px;
-    background: #238636; color: #ffffff; text-decoration: none;
-    border-radius: 6px; font-weight: bold;
+    background: #FF304F; color: #FFFFFF; text-decoration: none;
+    border-radius: 3px; font-weight: 600; font-size: 13px;
   }}
-  a.retry:hover {{ background: #2ea043; }}
-  .hint {{ margin-top: 12px; font-size: 12px; color: #6e7681; }}
+  a.retry:hover {{ background: #FF4A64; }}
+  .hint {{ margin-top: 12px; font-size: 12px; color: #555B64; }}
 </style>
 </head>
 <body>

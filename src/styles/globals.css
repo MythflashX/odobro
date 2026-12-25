@@ -1,82 +1,121 @@
 @import 'tailwindcss';
 
 /* ==========================================================================
-   Workspace Browser — design system: "grimoire"
+   Workspace Browser — design system: "industrial monochrome"
    --------------------------------------------------------------------------
-   Dark first. The light theme is parchment and ink, not an inverted cockpit.
+   A developer instrument, not a browser and not a dashboard. Charcoal and
+   black carry the whole interface; white sets hierarchy; two accents are
+   allowed and both mean something specific.
 
-   The palette is Ternomicon's, which is the most rigorous statement of a house
-   style shared with Gestalt and Phocon: all three sit on a near-black violet
-   ground, and two of them already agree on `#0D0B10` to the digit. Gold,
-   oxblood and parchment come from the same three sources; IBM Plex Mono is
-   common to Gestalt and Ternomicon. Hex values here are copied from
-   `ternomicon/proto/DESIGN.md §2`, which states them as authoritative.
+   The palette is fixed by specification and is not open to interpretation:
+
+     #090A0C base   #121418 surface  #1A1D22 surface-2  #22262D elevated
+     #F2F2F2 text   #9298A1 text-2   #555B64 muted      #292D34 line
+     #FF304F red    #00DCCB cyan
 
    Principles this file encodes:
    • Density over comfort. Chrome heights are fixed and small (24–36px) so the
      page gets the pixels. Nothing in the shell is taller than it needs to be.
-   • The scale IS the hierarchy. Ternomicon's rule, adopted wholesale: no
-     bold-for-emphasis in body text — size, weight and colour do the whole job.
-   • Gold is punctuation, never surface. It rules, underlines and marks what is
-     active; it is not a fill. Borders stay violet-black so that the one gold
-     hairline on screen is the one that means something.
-   • Oxblood is the pilot's colour (actions, danger, the active mark); gold is
-     instrumentation (labels, rules, readouts). Components pick one.
-   • Three voices: Cinzel caps for labels, Spectral for prose, Plex Mono for
-     anything the machine said (URLs, readouts, keys). Blackletter is reserved
-     for the wordmark and appears exactly once.
+   • The interface must stay beautiful with both accents removed. Structure is
+     carried by surface steps, hairlines and alignment — never by colour.
+   • Red is interaction: selection, the active mark, destructive intent. Cyan
+     is connectivity: online, sealed, reachable, healthy. A component picks
+     one, and neither is ever used decoratively.
+   • Glass communicates hierarchy, not texture. Only surfaces that genuinely
+     float above the page may blur — dialogs, the palette, menus. Fixed chrome
+     is opaque, because chrome that blurs is chrome you cannot read.
+   • Two voices: Inter for interface, JetBrains Mono for anything the machine
+     said — URLs, ports, profile ids, counters, keys. Both are bundled; a
+     silent fallback to a system face would quietly undo the whole design.
+   • Separators over containers. A hairline beats a card; negative space beats
+     a border. Cards are for things that are genuinely picked from a set.
    • Motion is feedback, not decoration: 120ms on hover/press, 160ms on panels,
-     and nothing animates layout. No ambient motion at all — a grimoire is
-     still. Everything dies under prefers-reduced-motion.
+     nothing animates layout, and everything stops under reduced-motion.
    • Every colour is a semantic token. Components never name a hex value.
    ========================================================================== */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Bundled rather than linked: Inter and JetBrains Mono are not installed on a
+   typical Linux desktop, and a font stack that silently falls back to Cantarell
+   would undo the typography while appearing to work. OFL 1.1, both. */
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
+
 :root {
   /* --- surfaces ------------------------------------------------------- */
-  /* Parchment, warmed. Not white: the dark theme's ground is violet-black, so
-     its counterpart is aged paper rather than a lightbox. */
-  --wb-base: #e6dcc3; /* window background — the desk the page sits on */
-  --wb-surface: #ece3cd; /* rails, bars */
-  --wb-raised: #f5efe0; /* cards, menus, active tab */
-  --wb-overlay: #f8f3e8; /* dialogs */
-  --wb-sunken: #ddd2b6; /* inputs, wells */
+  /* The light counterpart of a charcoal instrument: cool, neutral, machined.
+     Not an inversion — the dark theme is specified, this is derived to match
+     its temperature and its contrast steps. */
+  --wb-base: #eceef1; /* window background */
+  --wb-surface: #f6f7f9; /* rails, bars */
+  --wb-raised: #ffffff; /* menus, active tab */
+  --wb-overlay: #ffffff; /* dialogs */
+  --wb-sunken: #e3e6ea; /* inputs, wells */
 
   /* --- borders -------------------------------------------------------- */
-  --wb-border-subtle: #d9cdb0;
-  --wb-border: #c3b28c;
-  --wb-border-strong: #9d8a5f;
+  --wb-border-subtle: #e4e7eb;
+  --wb-border: #d2d6dd;
+  --wb-border-strong: #b3b9c3;
 
   /* --- text ----------------------------------------------------------- */
-  /* Iron-gall ink, which is brown-black rather than neutral. */
-  --wb-text: #231a10;
-  --wb-text-secondary: #5c4a31;
-  --wb-text-muted: #8a7856;
-  --wb-text-inverted: #f5efe0;
+  --wb-text: #14161a;
+  --wb-text-secondary: #5a626d;
+  --wb-text-muted: #858c97;
+  --wb-text-inverted: #ffffff;
 
   /* --- accent --------------------------------------------------------- */
-  /* Overridden at runtime by the accent preference and per-workspace accent. */
-  --wb-accent: #8e1c24; /* CRIMSON */
-  --wb-accent-hover: #70131a;
-  --wb-accent-text: #f5efe0;
-  --wb-accent-subtle: color-mix(in srgb, var(--wb-accent) 12%, transparent);
+  /* Overridden at runtime by the accent preference and per-workspace accent.
+     Darkened from the specified #FF304F, which lands at about 3.3:1 on white
+     and cannot carry text. */
+  --wb-accent: #d91a36;
+  --wb-accent-hover: #b81530;
+  --wb-accent-text: #ffffff;
+  --wb-accent-subtle: color-mix(in srgb, var(--wb-accent) 10%, transparent);
   --wb-accent-ring: color-mix(in srgb, var(--wb-accent) 45%, transparent);
 
-  /* Secondary accent — instrumentation gold. Fixed by the theme, not the user;
-     `applyTheme` flips it to oxblood only when the chosen accent is itself gold.
-     Darkened from the dark theme's GOLD so it clears 4.5:1 on parchment. */
-  --wb-accent-2: #7e632a; /* GOLD_DIM */
-
-  /* Deliberate gold hairline — rules, active marks, section underlines. This
-     is the only place gold is allowed to draw; `--wb-border` stays neutral. */
-  --wb-rule: #a9873c;
+  /* Connectivity. Darkened the same way: #00DCCB is 1.8:1 on white. */
+  --wb-accent-2: #00756c;
 
   /* --- status --------------------------------------------------------- */
-  --wb-success: #3f6b3a;
-  --wb-warning: #8a5a12;
-  --wb-danger: #9b2318;
+  --wb-success: #00756c;
+  --wb-warning: #9a6407;
+  --wb-danger: #c21f33;
   --wb-danger-subtle: color-mix(in srgb, var(--wb-danger) 10%, transparent);
+
+  /* --- glass ---------------------------------------------------------- */
+  --wb-glass-bg: rgb(255 255 255 / 0.74);
+  --wb-glass-border: #ced3da;
+  --wb-glass-blur: 20px;
+  --wb-scrim: rgb(20 22 26 / 0.3);
 
   /* --- chrome geometry ------------------------------------------------ */
   /* Read by the layout reporter and sent to the backend, which positions the
@@ -104,41 +143,47 @@
 }
 
 .dark {
-  /* Ternomicon's ground: near-black with a faint violet cast, never neutral
-     grey. The cast is what stops gold reading as yellow-on-charcoal. */
-  --wb-base: #050406; /* VOID */
-  --wb-surface: #0d0b10; /* GROUND */
-  --wb-raised: #16121b; /* GROUND_LIFT */
-  --wb-overlay: #120f16;
-  --wb-sunken: #171219; /* PANEL_BG */
+  /* The specified palette, used verbatim. Four surface steps, each a real
+     step: you can tell two adjacent surfaces apart without a border, which is
+     what lets the design lean on hairlines instead of boxes. */
+  --wb-base: #090a0c; /* main background */
+  --wb-surface: #121418; /* primary surface — rails, bars */
+  --wb-raised: #1a1d22; /* secondary surface — active tab, menus */
+  --wb-overlay: #22262d; /* elevated surface — dialogs, popovers */
+  --wb-sunken: #0d0f12; /* inputs and wells sink below the surface */
 
-  /* Borders stay violet-black. Gold borders everywhere would make the chrome
-     a gilded cage and leave no contrast for the marks that matter. */
-  --wb-border-subtle: #1c1722;
-  --wb-border: #2a2233;
-  --wb-border-strong: #41331a; /* GOLD_FAINT — gold enters only at the top step */
+  --wb-border-subtle: #1e2127;
+  --wb-border: #292d34; /* specified */
+  --wb-border-strong: #3a3f48;
 
-  --wb-text: #ede3cc; /* PARCH   ≈14.6:1 on GROUND */
-  --wb-text-secondary: #d8b87a; /* AMBER   ≈10.2:1 */
-  --wb-text-muted: #8c8092; /* SLATE   ≈4.4:1 — the floor. Never for anything
-                                 the reader must act on. */
-  --wb-text-inverted: #0d0b10;
+  --wb-text: #f2f2f2; /* ≈17.4:1 on base */
+  --wb-text-secondary: #9298a1; /* ≈7.3:1 */
+  --wb-text-muted: #555b64; /* ≈3.0:1 — decorative and disabled only, never
+                                 for anything the user has to read or act on */
+  --wb-text-inverted: #090a0c;
 
-  /* EMBER, not CRIMSON: on this ground CRIMSON is a border colour, too dark to
-     carry a button label. CRIMSON stays the heraldic mark. */
-  --wb-accent: #c2342e; /* EMBER */
-  --wb-accent-hover: #d4463c;
-  --wb-accent-text: #f6edd8;
-  --wb-accent-subtle: color-mix(in srgb, var(--wb-accent) 16%, transparent);
+  --wb-accent: #ff304f; /* interaction: selection, active, destructive */
+  --wb-accent-hover: #ff4a64;
+  --wb-accent-text: #ffffff;
+  --wb-accent-subtle: color-mix(in srgb, var(--wb-accent) 15%, transparent);
   --wb-accent-ring: color-mix(in srgb, var(--wb-accent) 55%, transparent);
 
-  --wb-accent-2: #c9a34e; /* GOLD */
-  --wb-rule: #c9a34e; /* GOLD */
+  --wb-accent-2: #00dccb; /* connectivity: online, sealed, reachable */
 
-  --wb-success: #7fb69a; /* Gestalt's green — the one borrowed value */
-  --wb-warning: #d9a441; /* MONO_FLAG */
-  --wb-danger: #c2342e; /* EMBER */
+  /* Success is the cyan — it is already the connectivity colour, and a third
+     hue would be the "unnecessary colour" the brief rules out. Warning earns
+     its own only because neither accent can express caution. */
+  --wb-success: #00dccb;
+  --wb-warning: #d99a2b;
+  --wb-danger: #ff304f;
   --wb-danger-subtle: color-mix(in srgb, var(--wb-danger) 14%, transparent);
+
+  /* Glass. Tuned against #090A0C: much more transparent and the text under it
+     shows through; much less and it is just another opaque panel. */
+  --wb-glass-bg: rgb(26 29 34 / 0.78);
+  --wb-glass-border: #343941;
+  --wb-glass-blur: 22px;
+  --wb-scrim: rgb(9 10 12 / 0.58);
 
   color-scheme: dark;
 }
@@ -156,7 +201,8 @@
   --color-line-subtle: var(--wb-border-subtle);
   --color-line: var(--wb-border);
   --color-line-strong: var(--wb-border-strong);
-  --color-rule: var(--wb-rule);
+  --color-glass: var(--wb-glass-bg);
+  --color-glass-line: var(--wb-glass-border);
 
   --color-fg: var(--wb-text);
   --color-fg-secondary: var(--wb-text-secondary);
@@ -193,22 +239,12 @@
   --text-xl: 20px;
   --text-xl--line-height: 26px;
 
-  /* Three voices, after Ternomicon §1. Spectral carries UI text rather than a
-     sans: it was drawn for screen reading, so it holds up at 12–13px, and a
-     grimoire with a grotesque in it is just a dark theme.
-
-     These resolve against system-installed families. They are NOT bundled yet
-     — on a machine without them the stacks fall back and the shell still
-     works, but it stops looking like this. See `docs/design-system.md`. */
-  --font-sans:
-    'Spectral', 'Iowan Old Style', 'Palatino Linotype', 'Source Serif Pro', Georgia, serif;
-  --font-mono:
-    'IBM Plex Mono', 'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Roman inscriptional caps. Labels and section heads only, always tracked,
-     always uppercase — Cinzel has no lowercase worth setting at this size. */
-  --font-caps: 'Cinzel', 'Trajan Pro', 'Optima', Georgia, serif;
-  /* Blackletter. The wordmark, and nothing else, ever. */
-  --font-display: 'UnifrakturMaguntia', 'Cinzel Decorative', 'Cinzel', serif;
+  /* Two voices, both bundled above. Inter is the interface; JetBrains Mono is
+     reserved for what the machine said — URLs, ports, profile ids, counters,
+     keyboard chips. The split is not stylistic: a port is data, and data that
+     looks like prose is harder to scan down a column. */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --ease-out-quint: var(--wb-ease);
 }
@@ -345,78 +381,93 @@
     }
   }
 
-  /* --- grimoire primitives --------------------------------------------- */
+  /* --- industrial primitives -------------------------------------------- */
 
-  /* The label voice: Cinzel caps, tracked. Ternomicon sets every section label
-     this way (§4 type scale) and never lets the face appear in lowercase —
-     Cinzel has no lowercase worth reading at 10px. Readouts and panel titles
-     only, never body copy. */
+  /* The label voice: small, tracked, uppercase Inter. Used for readouts and
+     panel titles, never body copy. Deliberately inherits its colour rather
+     than claiming one — a label next to cyan data should not be red. */
   .wb-label {
-    font-family: var(--font-caps);
+    font-family: var(--font-sans);
     font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--wb-accent-2);
+    color: var(--wb-text-muted);
   }
 
-  /* The wordmark, and only the wordmark. */
-  .wb-wordmark {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    color: var(--wb-text);
+  /* Machine data: ports, hosts, profile ids, counters. Tabular figures so a
+     column of numbers lines up and a changing readout does not jitter. */
+  .wb-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
   }
 
-  /* Corner filigree — hairline gold Ls at all four corners. Symmetric, unlike
-     the targeting brackets this replaces: an illuminated page is framed, and a
-     frame that admits only two corners reads as a crosshair. Host must be
-     positioned. */
-  .wb-brackets::before,
-  .wb-brackets::after {
+  /* Status dot. Cyan means reachable, red means live, muted means idle —
+     the two-state language the whole shell uses for connectivity. */
+  .wb-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--wb-text-muted);
+  }
+  .wb-dot-on {
+    background: var(--wb-accent-2);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--wb-accent-2) 55%, transparent);
+  }
+  .wb-dot-live {
+    background: var(--wb-accent);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--wb-accent) 55%, transparent);
+  }
+
+  /* Glass. The ONLY surfaces allowed to blur are ones that genuinely float
+     above the page: dialogs, the command palette, menus. Fixed chrome stays
+     opaque — a rail you can see the page through is a rail you cannot read.
+     `backdrop-filter` is the whole effect, so where it is unsupported the
+     panel degrades to a solid elevated surface rather than to transparency. */
+  .wb-glass {
+    background: var(--wb-overlay);
+    border: 1px solid var(--wb-glass-border);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .wb-glass {
+      background: var(--wb-glass-bg);
+      -webkit-backdrop-filter: blur(var(--wb-glass-blur)) saturate(140%);
+      backdrop-filter: blur(var(--wb-glass-blur)) saturate(140%);
+    }
+  }
+
+  /* A single hairline of light along a floating panel's top edge — the one
+     "reflection" in the system. Reads as a bevel catching light, which is what
+     separates a glass panel from a flat rectangle at this blur radius. */
+  .wb-sheen::before {
     content: '';
     position: absolute;
-    inset: -2px;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
     pointer-events: none;
-    border: 0 solid color-mix(in srgb, var(--wb-rule) 55%, transparent);
-  }
-  .wb-brackets::before {
-    border-top-width: 1px;
-    border-left-width: 1px;
-    clip-path: polygon(0 0, 8px 0, 8px 1px, 1px 1px, 1px 8px, 0 8px);
-  }
-  .wb-brackets::after {
-    border-bottom-width: 1px;
-    border-right-width: 1px;
-    clip-path: polygon(
-      100% 100%,
-      calc(100% - 8px) 100%,
-      calc(100% - 8px) calc(100% - 1px),
-      calc(100% - 1px) calc(100% - 1px),
-      calc(100% - 1px) calc(100% - 8px),
-      100% calc(100% - 8px)
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.14) 22%,
+      rgb(255 255 255 / 0.14) 78%,
+      transparent
     );
   }
 
-  /* The illuminated plate. Ternomicon's card is a plate inside a band inside a
-     trim (§3); a dialog is the same object. The 45-degree corner cut this
-     replaces was pure mecha, and because clip-path also clips box-shadow it
-     cost the dialog its elevation — an inset hairline buys the frame back and
-     lets the shadow return. */
+  /* Kept for API compatibility with existing markup. Both are now no-ops that
+     carry only positioning: the bracket and notch motifs belonged to earlier
+     themes, and this system marks emphasis with surface steps and hairlines
+     rather than applied ornament. */
+  .wb-brackets,
   .wb-notch {
     position: relative;
   }
-  .wb-notch::before {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    pointer-events: none;
-    border: 1px solid color-mix(in srgb, var(--wb-rule) 28%, transparent);
-  }
 
-  /* The oxblood band across a panel's top edge, bleeding to gold at the right.
-     On the card this band is 4.9mm of solid oxblood; at chrome scale it is 2px
-     and needs the gold to stop it reading as an error state. */
+  /* Accent band across a floating panel's top edge. Solid, not a gradient —
+     a two-colour ramp would spend both accents on decoration. */
   .wb-rankstripe::before {
     content: '';
     position: absolute;
@@ -424,73 +475,41 @@
     top: 0;
     height: 2px;
     pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      var(--wb-accent) 0%,
-      var(--wb-accent) 38%,
-      var(--wb-rule) 100%
-    );
+    background: var(--wb-accent);
   }
 
-  /* Active-tab marker — the gold spine. Ternomicon marks its hero block with a
-     gold rule down the left edge (§4); the active tab is the same claim. Flat
-     gold, no bloom: gold that glows looks like a notification. */
+  /* Active-tab marker. Flat red, no bloom: a glowing tab reads as an alert. */
   .wb-active-bar {
-    background: var(--wb-rule);
+    background: var(--wb-accent);
   }
 
-  /* Fleuron divider: ·——◆——· The card's section break, for dialogs and the
-     start page. Pure decoration, so it is aria-hidden at the call site. */
-  .wb-fleuron {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: color-mix(in srgb, var(--wb-rule) 70%, transparent);
-    font-size: 9px;
-    line-height: 1;
-  }
-  .wb-fleuron::before,
-  .wb-fleuron::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in srgb, var(--wb-rule) 45%, transparent)
-    );
-  }
-  .wb-fleuron::after {
-    background: linear-gradient(
-      270deg,
-      transparent,
-      color-mix(in srgb, var(--wb-rule) 45%, transparent)
-    );
-  }
-
-  /* Diaper lattice behind chrome-rendered pages (start page, chooser) — the
-     45-degree diagonal field of a tooled binding, replacing the blueprint
-     grid. Ternomicon draws exactly this at GOLD_FAINT (§2). Dark theme only:
-     on parchment it reads as foxing, not tooling. */
+  /* Ambient light behind chrome-rendered pages (start page, chooser).
+     A pattern was the wrong instinct here twice over — a blueprint grid, then
+     a lattice — because both are texture, and texture is the decoration this
+     system spends its budget avoiding. What an empty surface actually needs
+     is somewhere for the eye to rest: a single soft wash from above, well
+     under 3% white, which reads as lit rather than as patterned. */
   .wb-grid-bg {
     position: relative;
   }
-  .dark .wb-grid-bg::before {
+  .wb-grid-bg::before {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background-image:
-      repeating-linear-gradient(
-        45deg,
-        color-mix(in srgb, var(--wb-rule) 7%, transparent) 0 1px,
-        transparent 1px 22px
-      ),
-      repeating-linear-gradient(
-        -45deg,
-        color-mix(in srgb, var(--wb-rule) 7%, transparent) 0 1px,
-        transparent 1px 22px
-      );
-    mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 25%, transparent 78%);
+    background: radial-gradient(
+      ellipse 72% 55% at 50% 0%,
+      rgb(255 255 255 / 0.028),
+      transparent 72%
+    );
+  }
+  /* On the light theme the same wash has to darken rather than lighten, or it
+     is invisible. */
+  :root:not(.dark) .wb-grid-bg::before {
+    background: radial-gradient(
+      ellipse 72% 55% at 50% 0%,
+      rgb(20 22 26 / 0.035),
+      transparent 72%
+    );
   }
 }

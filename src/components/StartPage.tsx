@@ -36,33 +36,23 @@ export function StartPage({ workspace }: { workspace: Workspace }) {
     <div className="wb-grid-bg absolute inset-0 grid place-items-center overflow-y-auto bg-base">
       <div className="w-full max-w-xl -translate-y-8 px-8">
         <div className="mb-8 flex flex-col items-center">
-          {/* Halo: two concentric gold rings around the workspace mark, after
-              the crown of a Ternomicon card. Static. The reticle this replaces
-              span counter-rotating rings forever, which is motion with nothing
-              to report — a grimoire is still, and an idle screen that moves
-              reads as a process the user has lost track of. */}
-          <div className="relative grid size-24 place-items-center">
-            <span
-              aria-hidden
-              className="absolute inset-0 rounded-full border"
-              style={{ borderColor: 'color-mix(in srgb, var(--wb-rule) 38%, transparent)' }}
-            />
-            <span
-              aria-hidden
-              className="absolute inset-2.5 rounded-full border"
-              style={{ borderColor: 'color-mix(in srgb, var(--wb-rule) 18%, transparent)' }}
-            />
-            <span className="scale-[2.2]">
-              <WorkspaceGlyph workspace={workspace} active />
-            </span>
-          </div>
-          <p className="mt-5 font-sans text-xl font-medium tracking-[0.04em] text-fg">
-            {workspace.name}
-          </p>
-          <div aria-hidden className="wb-fleuron mt-2 w-40">
-            ◆
-          </div>
-          <p className="wb-label mt-2">{home ? displayHost(home) : 'standby'}</p>
+          {/* The mark, the name, the host. Earlier passes wrapped this in
+              counter-rotating reticle rings, then concentric halo rings; both
+              were ornament around an identity that is only three facts. The
+              mark is already a bordered plate, so a ring around it is a second
+              border doing nothing. */}
+          <span className="scale-[2.4]">
+            <WorkspaceGlyph workspace={workspace} active />
+          </span>
+          <p className="mt-6 text-xl font-medium tracking-[-0.01em] text-fg">{workspace.name}</p>
+          {home ? (
+            <p className="wb-data mt-2 flex items-center gap-2 text-micro text-fg-secondary">
+              <span aria-hidden className="wb-dot wb-dot-on" />
+              {displayHost(home)}
+            </p>
+          ) : (
+            <p className="wb-label mt-2">no home set</p>
+          )}
         </div>
 
         <div
